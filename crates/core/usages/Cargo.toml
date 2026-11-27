@@ -1,0 +1,13 @@
+[package]
+name = "ygg-usages"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+ygg-domain.workspace = true
+ygg-utils.workspace = true
+
+[lints]
+workspace = true

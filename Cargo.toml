@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/core/*",
+  "crates/injectables/*",
+  "crates/operators/*",
+  "crates/apps/*",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+# Every internal crate another crate depends on, so it declares `ygg-x.workspace = true`.
+# (`ygg-extensions` joins once a crate uses it: cargo warns about unused entries.)
+# Which crate may depend on which is checked by `.bloup/families.ts`.
+[workspace.dependencies]
+ygg-domain = { path = "crates/core/domain" }
+ygg-utils = { path = "crates/core/utils" }
+ygg-usages = { path = "crates/core/usages" }
+ygg-memory-store = { path = "crates/injectables/memory-store" }
+ygg-local = { path = "crates/operators/local" }
+
+# External crates, pinned once for the whole workspace.
+eframe = "0.37"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+cognitive_complexity = "warn"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"

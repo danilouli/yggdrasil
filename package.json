@@ -1,0 +1,21 @@
+{
+  "name": "yggdrasil",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bloup": "node --experimental-strip-types node_modules/@bloup/bca/src/cli.ts",
+    "check:arch": "npm run bloup -- check",
+    "check:rust": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "check": "npm run check:rust && npm run check:arch && npm run check:coverage && npm run typecheck",
+    "typecheck": "tsc -p tsconfig.json",
+    "verify": "cargo kani --workspace",
+    "check:coverage": "node --experimental-strip-types .bloup/quality/coverage.ts",
+    "coverage:html": "cargo llvm-cov --workspace --html"
+  },
+  "devDependencies": {
+    "@bloup/bca": "file:../Bloup/.worktrees/feature/atom-traits/packages/bca",
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2",
+    "yaml": "^2.9.1"
+  }
+}

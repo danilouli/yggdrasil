@@ -1,0 +1,4 @@
+scenarios:
+  - id: the_store_returns_the_last_saved_graph
+    title: the memory store keeps only the last saved graph
+    then: After two saves, load returns the second graph.

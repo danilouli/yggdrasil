@@ -1,0 +1,4 @@
+scenarios:
+  - id: the_window_and_its_content_share_the_title
+    title: the window opens titled Yggdrasil and draws that title
+    then: The window options and the first frame's painted text both read Yggdrasil.

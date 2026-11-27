@@ -1,0 +1,10 @@
+scenarios:
+  - id: a_session_grows_a_chain_of_prompts
+    title: prompts appended to a session form a chain
+    then: Each prompt after the first gets a Next edge from the one before it.
+  - id: a_fork_continues_from_its_fork_point
+    title: a forked session continues from the prompt it forked at
+    then: The fork's first prompt gets a Fork edge from the fork point, and its second a Next edge.
+  - id: a_fork_of_an_unknown_prompt_is_refused
+    title: forking at a prompt the graph does not hold is refused
+    then: add_session returns UnknownPrompt and the graph is unchanged.

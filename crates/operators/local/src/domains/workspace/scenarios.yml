@@ -1,0 +1,4 @@
+scenarios:
+  - id: a_workspace_records_a_fork_by_another_agent
+    title: a second agent forks the first agent's session
+    then: The graph holds both agents' sessions and a Fork edge between them.

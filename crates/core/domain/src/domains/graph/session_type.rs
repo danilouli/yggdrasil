@@ -1,0 +1,15 @@
+use super::{AgentId, ProjectId, PromptId};
+
+/// Identifies one session.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct SessionId(pub u64);
+
+/// One conversation of one agent on one project: a chain of prompts.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Session {
+    pub id: SessionId,
+    pub agent: AgentId,
+    pub project: ProjectId,
+    /// The prompt this session branched from, when it is a fork.
+    pub forked_from: Option<PromptId>,
+}

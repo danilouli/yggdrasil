@@ -1,0 +1,7 @@
+scenarios:
+  - id: a_forked_conversation_is_recorded
+    title: a session and its fork are recorded through the store
+    then: The store holds both sessions, and a Next edge then a Fork edge.
+  - id: a_refused_change_leaves_the_store_untouched
+    title: a prompt for an unknown session is refused without saving
+    then: record_prompt returns UnknownSession and the stored graph is unchanged.

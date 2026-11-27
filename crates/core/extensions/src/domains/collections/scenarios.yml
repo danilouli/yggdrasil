@@ -1,0 +1,4 @@
+scenarios:
+  - id: pushing_twice_keeps_one_copy
+    title: pushing the same item twice keeps a single copy
+    then: The first push returns true, the second returns false, and the list holds the item once.
