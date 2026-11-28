@@ -1,4 +1,4 @@
-use ygg_domain::graph::{AgentId, Edge, ProjectId, Prompt, PromptId, Session, SessionId};
+use ygg_domain::graph::{AgentId, ProjectId, Prompt, PromptId, Session, SessionId};
 
 use super::entry::LocalWorkspace;
 
@@ -13,17 +13,13 @@ fn records_a_session_of_two_prompts() {
             forked_from: None,
         })
         .unwrap();
-    for id in [1, 2] {
-        let prompt = Prompt {
-            id: PromptId(id),
-            session: SessionId(1),
-            text: String::new(),
-        };
+    let prompts = [1, 2].map(|id| Prompt {
+        id: PromptId(id),
+        session: SessionId(1),
+        text: String::new(),
+    });
+    for prompt in prompts.clone() {
         workspace.record_prompt(prompt).unwrap();
     }
-    let next = Edge::Next {
-        from: PromptId(1),
-        to: PromptId(2),
-    };
-    assert_eq!(workspace.graph().edges, [next]);
+    assert_eq!(workspace.graph().prompts, prompts);
 }

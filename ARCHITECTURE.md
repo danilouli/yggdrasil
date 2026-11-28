@@ -1,9 +1,16 @@
 # Architecture
 
-Yggdrasil is an agent development environment whose main view is one graph of every agent's work:
-**a prompt is a node**, a **session** groups a chain of prompts (`Next` edges), and a session can be
-a **fork** of another session's prompt (`Fork` edge). Sessions of different agents and projects live
-in the same graph.
+Yggdrasil is an agent development environment whose main view is one graph of every agent's work.
+Sessions of different agents and projects live in the same graph:
+
+- **A session is a node**: one harness conversation, a chain of prompts shown inside its node.
+- **A fork** is a new session started from a prompt of another, through the harness's own fork: it
+  inherits the transcript up to and including that prompt. Its edge leaves from that prompt
+  (`Session::forked_from`). A prompt can be forked any number of times; the original goes on.
+- **A merge** is context only: the part of one session's transcript the target does not know yet
+  (`unseen_prompts`) is injected into the target as a new prompt, and the merge edge (`Merge`)
+  points at that prompt. What the target already knows is left out: the history both inherited, and
+  what earlier merges brought. The injected text may be compacted first.
 
 The architecture follows [Bloup](../Bloup)'s atomic layout, loosened for a start: clean separation of
 concerns, small atomic files, a one-way dependency direction. The rules are checked, not just written:
@@ -96,7 +103,7 @@ may have both, never just one):
 scenarios:
   - id: a_fork_continues_from_its_fork_point     # = the name of its #[test] fn
     title: a forked session continues from the prompt it forked at
-    then: The fork's first prompt gets a Fork edge from the fork point, and its second a Next edge.
+    then: The fork's transcript holds its parent's prompts up to the fork point, then its own.
 ```
 
 `int_test.rs` holds exactly one `#[test] fn <id>` per scenario, and no other test. It goes through

@@ -8,7 +8,6 @@ fn replays_the_demo_into_two_sessions_and_four_prompts() {
     let graph = seed_demo(&DEMO_STEPS).unwrap().graph();
     assert_eq!(graph.sessions.len(), 2);
     assert_eq!(graph.prompts.len(), 4);
-    assert_eq!(graph.edges.len(), 3);
 }
 
 #[test]

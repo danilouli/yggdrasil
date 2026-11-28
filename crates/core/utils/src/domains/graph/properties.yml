@@ -1,25 +1,35 @@
 properties:
-  - id: any_steps_keep_edges_between_known_prompts
-    why: the graph view draws every edge between two prompts; whatever agents do, accepted or
-      refused, no edge may point at a prompt the graph does not hold
+  - id: every_fork_point_is_a_known_prompt
+    why: the graph view draws a fork edge from the prompt a session forked at; whatever agents
+      do, accepted or refused, that prompt must be one the graph holds
     holds: after each step of any sequence of add_session and append_prompt calls, from an empty
-      graph, every edge joins two prompts the graph holds
-    inputs: any_graph_steps
-    checked_by:
-      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
-  - id: every_prompt_has_at_most_one_incoming_edge
-    why: a prompt continues exactly one thing, the prompt before it or its fork point; two incoming
-      edges would make the session graph ambiguous
-    holds: after any sequence of add_session and append_prompt calls, from an empty graph, no
-      prompt is the target of more than one edge
+      graph, every session's forked_from names a prompt the graph holds
     inputs: any_graph_steps
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
   - id: ids_stay_unique
-    why: sessions and prompts are found by id everywhere (edges, forks, the view); two with the same
-      id would make every lookup ambiguous
+    why: sessions and prompts are found by id everywhere (forks, merges, the view); two with the
+      same id would make every lookup ambiguous
     holds: after any sequence of add_session and append_prompt calls, from an empty graph, no two
       sessions share an id and no two prompts share an id
     inputs: any_graph_steps
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
+  - id: a_fork_merged_into_its_parent_brings_only_its_own_prompts
+    why: a fork shares its parent's history up to the fork point; injecting that history again
+      would duplicate it in the parent's context
+    holds: on a graph built by any sequence of add_session and append_prompt calls, with no merge,
+      the unseen prompts of a fork for its parent are exactly the fork's own prompts, in order
+    inputs: any_graph_steps
+    checked_by:
+      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, every fork of the graph
+  - id: after_a_merge_nothing_is_left_to_merge
+    why: merging a session again must inject only what it added since; right after a merge, that
+      is nothing
+    holds: on a graph built by any sequence of add_session and append_prompt calls, after
+      recording the merge of every unseen prompt of a session into another (or into itself), as a
+      fresh prompt of the target, that session has no unseen prompt left for the target
+    inputs: any_graph_steps_and_two_picks
+    checked_by:
+      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, then one merge between
+        two sampled sessions of the graph

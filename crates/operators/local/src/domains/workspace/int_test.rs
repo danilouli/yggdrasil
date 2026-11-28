@@ -1,4 +1,4 @@
-use ygg_domain::graph::{AgentId, Edge, ProjectId, Prompt, PromptId, Session, SessionId};
+use ygg_domain::graph::{AgentId, ProjectId, Prompt, PromptId, Session, SessionId};
 
 use super::LocalWorkspace;
 
@@ -27,11 +27,8 @@ fn a_workspace_records_a_fork_by_another_agent() {
     workspace.open_session(session(2, 2, Some(1))).unwrap();
     workspace.record_prompt(prompt(2, 2)).unwrap();
     let graph = workspace.graph();
-    let agents: Vec<_> = graph.sessions.iter().map(|s| s.agent).collect();
-    let fork = Edge::Fork {
-        from: PromptId(1),
-        to: PromptId(2),
-    };
-    assert_eq!(agents, [AgentId(1), AgentId(2)]);
-    assert_eq!(graph.edges, [fork]);
+    assert_eq!(
+        graph.sessions,
+        [session(1, 1, None), session(2, 2, Some(1))]
+    );
 }

@@ -1,5 +1,5 @@
 use ygg_domain::graph::{
-    AgentId, Edge, Graph, GraphError, GraphStore, ProjectId, Prompt, PromptId, Session, SessionId,
+    AgentId, Graph, GraphError, GraphStore, ProjectId, Prompt, PromptId, Session, SessionId,
 };
 
 use super::{open_session, record_prompt};
@@ -41,18 +41,8 @@ fn a_forked_conversation_is_recorded() {
     record_prompt(&mut store, prompt(2, 1)).unwrap();
     open_session(&mut store, session(2, Some(1))).unwrap();
     record_prompt(&mut store, prompt(3, 2)).unwrap();
-    let edges = [
-        Edge::Next {
-            from: PromptId(1),
-            to: PromptId(2),
-        },
-        Edge::Fork {
-            from: PromptId(1),
-            to: PromptId(3),
-        },
-    ];
-    assert_eq!(store.0.sessions.len(), 2);
-    assert_eq!(store.0.edges, edges);
+    assert_eq!(store.0.sessions, [session(1, None), session(2, Some(1))]);
+    assert_eq!(store.0.prompts, [prompt(1, 1), prompt(2, 1), prompt(3, 2)]);
 }
 
 #[test]

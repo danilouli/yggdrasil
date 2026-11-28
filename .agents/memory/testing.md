@@ -50,7 +50,7 @@ Relations that often hold, as a checklist to think through:
 
 | Relation | Shape | Here |
 | --- | --- | --- |
-| Invariant | the output always satisfies P | a graph built by `add_session` and `append_prompt` only has edges between prompts it holds (domain) |
+| Invariant | the output always satisfies P | in a graph built by `add_session` and `append_prompt`, every fork point is a prompt it holds (domain) |
 | Idempotence | f(f(x)) = f(x) | pushing twice = pushing once |
 | Round trip | decode(encode(x)) = x | store `save` then `load` gives the graph back (one atom owns both) |
 | Order independence | f(a then b) = f(b then a) | independent sessions added in either order |
@@ -67,7 +67,7 @@ A property lives in the **smallest unit that contains every function it calls**,
 | --- | --- | --- |
 | one atom's function | the atom | pushing twice = pushing once (`push_unique`) |
 | one atom that owns both directions | the atom | `memory_graph_store`: `save` then `load`; its one primary item, the `GraphStore` impl, holds both |
-| several atoms of one domain | the domain, next to `scenarios.yml` | `decode(encode(x)) = x` when `encode` and `decode` are two atoms; the edge invariant above |
+| several atoms of one domain | the domain, next to `scenarios.yml` | `decode(encode(x)) = x` when `encode` and `decode` are two atoms; the fork point invariant above |
 | atoms of several domains or crates | the domain that composes them | properties of `LocalWorkspace` in `operators/local` |
 
 Both levels use the same files: `properties.yml`, with the `property_test.rs` and `proof.rs` it

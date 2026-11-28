@@ -4,10 +4,10 @@ properties:
     holds: after save(g), load() returns g
     inputs: any_graph
     checked_by:
-      property_test.rs: sampled graphs of up to 4 sessions, 6 prompts and 6 edges over ids 0..6
+      property_test.rs: sampled graphs of up to 4 sessions, 6 prompts and 3 merges over ids 0..6
   - id: saving_again_replaces_the_graph
     why: each save stores the whole current graph; an older save must never show through
     holds: after save(a) then save(b), load() returns b, as after save(b) alone
     inputs: any_two_graphs
     checked_by:
-      property_test.rs: sampled pairs of graphs, each of up to 4 sessions, 6 prompts and 6 edges
+      property_test.rs: sampled pairs of graphs, each of up to 4 sessions, 6 prompts and 3 merges
