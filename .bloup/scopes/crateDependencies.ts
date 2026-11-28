@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import type { ScopeCheck } from "@bloup/bca"
-import { families, familyOf, type Family } from "../families.ts"
+import { devOnly, families, familyOf, type Family } from "../families.ts"
 import { readManifest, type Manifest } from "./readManifest.ts"
 
 type Crate = { dir: string; family: Family; manifest: Manifest }
@@ -19,7 +19,16 @@ function dependencyProblem(crate: Crate, dependency: string, crates: ReadonlyMap
   return `${crate.dir}: ${crate.family} may not depend on the external crate ${dependency}`
 }
 
-// Every crate sits in a family, and depends only on what .bloup/families.ts allows that family.
+// Tests may use what the crate may use, the dev-only families, and any external crate.
+function devDependencyProblem(crate: Crate, dependency: string, crates: ReadonlyMap<string, Crate>): string | undefined {
+  const target = crates.get(dependency)
+  if (target === undefined) return undefined
+  if (families[crate.family].internal.includes(target.family) || devOnly.includes(target.family)) return undefined
+  return `${crate.dir}: ${crate.family} tests may not depend on ${target.family} (${dependency})`
+}
+
+// Every crate sits in a family, and depends only on what .bloup/families.ts allows that family;
+// its tests may also use the dev-only families.
 export const crateDependencies: ScopeCheck = ({ root, paths }) => {
   const problems: string[] = []
   const crates = new Map<string, Crate>()
@@ -35,6 +44,10 @@ export const crateDependencies: ScopeCheck = ({ root, paths }) => {
   for (const crate of crates.values()) {
     for (const dependency of crate.manifest.dependencies) {
       const problem = dependencyProblem(crate, dependency, crates)
+      if (problem !== undefined) problems.push(problem)
+    }
+    for (const dependency of crate.manifest.devDependencies) {
+      const problem = devDependencyProblem(crate, dependency, crates)
       if (problem !== undefined) problems.push(problem)
     }
   }

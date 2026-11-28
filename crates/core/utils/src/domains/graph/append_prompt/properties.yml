@@ -1,0 +1,20 @@
+properties:
+  - id: appending_keeps_edges_between_known_prompts
+    why: the graph view draws every edge between two prompts; an edge to a missing prompt has
+      nothing to draw
+    holds: whether appending a prompt succeeds or is refused, every edge still joins two prompts
+      the graph holds, and at most one edge was added
+    inputs: any_graph_and_prompt
+    checked_by:
+      proof.rs: one fixed graph (two sessions, the second forked from the first's one prompt),
+        every root prompt id, appended prompt id and target session id; one append only, as
+        two already take over 2 minutes
+  - id: adds_the_prompt_and_at_most_one_edge_or_nothing
+    why: callers rely on a refused prompt leaving no trace, and an accepted one adding only itself
+      and the edge that links it
+    holds: on any graph, consistent or not, append_prompt either appends exactly that prompt plus at
+      most one edge, which ends at it, and changes nothing else; or refuses and leaves the graph as
+      it was
+    inputs: any_graph_and_prompt
+    checked_by:
+      property_test.rs: sampled graphs of up to 4 sessions, 6 prompts and 6 edges over ids 0..6

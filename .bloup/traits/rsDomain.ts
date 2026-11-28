@@ -1,10 +1,11 @@
 import type { CheckTrait, ContentEntry, Trait } from "@bloup/bca"
 import type { Applicability } from "./applicability.ts"
+import { propertyFiles, propertyProblems } from "./properties/propertyProblems.ts"
 import { baseName, lengthProblems } from "./rustText.ts"
 import { scenarioProblems } from "./scenarios/scenarioProblems.ts"
 
 const domainPath = /\/src\/domains\/(?:[a-z][a-z0-9_]*\/domains\/)*[a-z][a-z0-9_]*$/
-const ownFiles = new Set(["mod.rs", "int_test.rs", "scenarios.yml"])
+const ownFiles = new Set(["mod.rs", "int_test.rs", "scenarios.yml", ...propertyFiles])
 const fileShapes = ["rs-types", "rs-const"]
 const folderShapes = ["rs-logic", "rs-domain"]
 
@@ -31,11 +32,12 @@ async function childProblems(path: string, content: readonly ContentEntry[], che
     if (shape === undefined) problems.push(`${path}: ${name} is not an atom`)
     else if (!new RegExp(`^(?:pub )?mod ${moduleName(name)};$`, "m").test(barrel)) problems.push(`${path}/mod.rs: does not declare mod ${moduleName(name)};`)
   }
-  return [...problems, ...scenarioProblems(path, content, hasLogic)]
+  return [...problems, ...scenarioProblems(path, content, hasLogic), ...propertyProblems(path, content)]
 }
 
 // A domain: src/domains/<name>/ with mod.rs, atoms, optional subdomains in domains/,
-// and scenarios.yml with its int_test.rs (required once the domain holds logic).
+// scenarios.yml with its int_test.rs (required once the domain holds logic), and optional
+// properties of several of its atoms together: properties.yml, property_test.rs, proof.rs.
 export default {
   name: "rs-domain" as const,
   target: "folder" as const,

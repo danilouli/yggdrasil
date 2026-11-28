@@ -8,5 +8,9 @@ publish.workspace = true
 [dependencies]
 ygg-domain.workspace = true
 
+[dev-dependencies]
+proptest.workspace = true
+ygg-testkit.workspace = true
+
 [lints]
 workspace = true

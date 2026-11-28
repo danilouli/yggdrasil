@@ -1,14 +1,14 @@
 import type { ContentEntry, Trait } from "@bloup/bca"
 import type { Applicability } from "./applicability.ts"
+import { propertyFiles, propertyProblems } from "./properties/propertyProblems.ts"
 import { atomName, baseName, lengthProblems } from "./rustText.ts"
 
 const inDomain = /\/src\/domains\/.+\/[^/]+$/
 const required = ["mod.rs", "entry.rs", "unit_test.rs"]
-const allowed = new Set([...required, "proof.rs"])
+const allowed = new Set([...required, ...propertyFiles])
 const wiring: Record<string, RegExp> = {
   "entry.rs": /^mod entry;$/m,
   "unit_test.rs": /#\[cfg\(test\)\]\s*mod unit_test;/,
-  "proof.rs": /#\[cfg\(kani\)\]\s*mod proof;/,
 }
 
 function shapeProblems(path: string, names: readonly string[], content: readonly ContentEntry[]): string[] {
@@ -26,7 +26,7 @@ function shapeProblems(path: string, names: readonly string[], content: readonly
 function fileProblems(path: string, content: readonly ContentEntry[]): string[] {
   const modRs = content.find((entry) => baseName(entry.path.path) === "mod.rs")
   const barrel = modRs !== undefined && "text" in modRs ? modRs.text : ""
-  const problems: string[] = []
+  const problems = propertyProblems(path, content)
   for (const entry of content) {
     if (!("text" in entry)) continue
     const name = baseName(entry.path.path)
@@ -37,7 +37,8 @@ function fileProblems(path: string, content: readonly ContentEntry[]): string[] 
   return problems
 }
 
-// A folder atom with logic: mod.rs (barrel), entry.rs, unit_test.rs, and an optional Kani proof.rs.
+// A folder atom with logic: mod.rs (barrel), entry.rs, unit_test.rs, and optional properties:
+// properties.yml with the property_test.rs (proptest) and proof.rs (Kani) it lists.
 export default {
   name: "rs-logic" as const,
   target: "folder" as const,

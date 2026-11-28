@@ -1,22 +1,10 @@
-import { parse } from "yaml"
+import { isRecord, parsed } from "../yamlText.ts"
 
 // One integration scenario of a domain. `id` is also the name of its `#[test] fn` in int_test.rs.
 export type Scenario = { id: string; title: string; then: string }
 
 const scenarioId = /^[a-z][a-z0-9_]*$/
 const fields = ["id", "title", "then"] as const
-
-function parsed(text: string): { value: unknown } | { problem: string } {
-  try {
-    return { value: parse(text) as unknown }
-  } catch (error) {
-    return { problem: `invalid YAML: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}` }
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
 
 function readEntry(item: unknown, index: number, problems: string[]): Scenario | undefined {
   if (!isRecord(item)) {

@@ -5,6 +5,7 @@ members = [
   "crates/injectables/*",
   "crates/operators/*",
   "crates/apps/*",
+  "crates/tools/*",
 ]
 
 [workspace.package]
@@ -22,9 +23,12 @@ ygg-utils = { path = "crates/core/utils" }
 ygg-usages = { path = "crates/core/usages" }
 ygg-memory-store = { path = "crates/injectables/memory-store" }
 ygg-local = { path = "crates/operators/local" }
+ygg-testkit = { path = "crates/tools/testkit" }
 
 # External crates, pinned once for the whole workspace.
 eframe = "0.37"
+# Dev-only: property tests (`property_test.rs`).
+proptest = "1.12"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

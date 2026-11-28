@@ -32,6 +32,11 @@ export const families: Record<Family, Rule> = {
   tools: { internal: [...core, "libs", "tools"], external: "any" },
 }
 
+// [dev-dependencies]: a crate's tests may also use these families (shared test helpers such as
+// ygg-testkit), and any external crate. No family lists them in `internal`, so they never reach
+// production code.
+export const devOnly: readonly Family[] = ["tools"]
+
 export function familyOf(crateDir: string): Family | undefined {
   const [top, group, name, ...rest] = crateDir.split("/")
   if (top !== "crates" || name === undefined || rest.length > 0) return undefined

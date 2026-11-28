@@ -1,0 +1,15 @@
+properties:
+  - id: pushed_item_is_held_once
+    why: callers keep lists free of duplicates with push_unique, and rely on finding what they pushed
+    holds: pushing x into a list without duplicates leaves x in it exactly once, and returns
+      true exactly when x was not there before
+    inputs: any_unique_items_and_item
+    checked_by:
+      proof.rs: u8 items, every list of up to 3 items
+      property_test.rs: u8 items, sampled lists of up to 64 items
+  - id: pushing_twice_equals_pushing_once
+    why: callers retry, so the same item can be pushed again; the list must not change
+    holds: pushing x again right after pushing x returns false and leaves the list as it was
+    inputs: any_items_and_item
+    checked_by:
+      property_test.rs: u8 items, sampled lists of up to 64 items, duplicates allowed

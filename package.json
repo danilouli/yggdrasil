@@ -8,7 +8,7 @@
     "check:rust": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
     "check": "npm run check:rust && npm run check:arch && npm run check:coverage && npm run typecheck",
     "typecheck": "tsc -p tsconfig.json",
-    "verify": "cargo kani --workspace",
+    "verify": "node --experimental-strip-types .bloup/quality/verify.ts",
     "check:coverage": "node --experimental-strip-types .bloup/quality/coverage.ts",
     "coverage:html": "cargo llvm-cov --workspace --html"
   },

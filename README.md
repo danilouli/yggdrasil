@@ -12,7 +12,7 @@ cargo run --bin ygg
 npm run check      # fmt, clippy, tests, architecture, atom coverage, typecheck
                    # (cargo install --locked cargo-llvm-cov)
 npm run coverage:html   # browsable report: target/llvm-cov/html/index.html
-npm run verify     # Kani proofs (cargo install --locked kani-verifier && cargo kani setup)
+npm run verify     # Kani proofs, occasionally: slow (cargo install --locked kani-verifier && cargo kani setup)
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md).

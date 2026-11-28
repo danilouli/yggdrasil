@@ -1,0 +1,25 @@
+properties:
+  - id: any_steps_keep_edges_between_known_prompts
+    why: the graph view draws every edge between two prompts; whatever agents do, accepted or
+      refused, no edge may point at a prompt the graph does not hold
+    holds: after each step of any sequence of add_session and append_prompt calls, from an empty
+      graph, every edge joins two prompts the graph holds
+    inputs: any_graph_steps
+    checked_by:
+      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
+  - id: every_prompt_has_at_most_one_incoming_edge
+    why: a prompt continues exactly one thing, the prompt before it or its fork point; two incoming
+      edges would make the session graph ambiguous
+    holds: after any sequence of add_session and append_prompt calls, from an empty graph, no
+      prompt is the target of more than one edge
+    inputs: any_graph_steps
+    checked_by:
+      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
+  - id: ids_stay_unique
+    why: sessions and prompts are found by id everywhere (edges, forks, the view); two with the same
+      id would make every lookup ambiguous
+    holds: after any sequence of add_session and append_prompt calls, from an empty graph, no two
+      sessions share an id and no two prompts share an id
+    inputs: any_graph_steps
+    checked_by:
+      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph

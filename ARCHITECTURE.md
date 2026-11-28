@@ -24,7 +24,7 @@ Every crate is `crates/<family>/<name>/`, except the four core crates at `crates
 | `injectables/*` | Implementations of domain ports, no secret | `ygg-memory-store` |
 | `operators/*` | The only place usages meet their injectables | `ygg-local` |
 | `apps/*` | What a user runs: the CLI now, the graph UI later | `ygg-cli` (`ygg`) |
-| `tools/*` | Developer helpers that never decide what gets accepted | — |
+| `tools/*` | Developer helpers that never decide what gets accepted; reach other crates only as dev-dependencies | `ygg-testkit` (shared proptest generators) |
 
 Bloup's `connectors`, `capabilities` and `guards` families are not used yet: nothing holds a secret.
 The guards are the bca traits and scopes in `.bloup/` (TypeScript, since bca is).
@@ -50,6 +50,10 @@ An arrow means "may depend on" and implies what is below it in core. **[.bloup/f
 is the source of truth** (it also lists which crates.io crates each family may use; core takes none).
 Apps never depend on usages directly: they get them bound from an operator.
 
+`[dev-dependencies]` are checked too. A crate's tests may use what the crate may use, plus the
+dev-only families (`devOnly` in `families.ts`: `tools`), plus any crates.io crate (`proptest`). No
+family lists `tools` in its normal dependencies, so test helpers never reach production code.
+
 ## Atoms
 
 Code lives in atoms under `src/domains/<domain>/`. Outside, a crate has only its declared entry
@@ -68,13 +72,18 @@ src/domains/<domain>/
   mod.rs              # the domain's public surface: `mod x;` + `pub use x::...;`
   scenarios.yml       # the domain's integration scenarios (see below)
   int_test.rs         # one #[test] per scenario, `#[cfg(test)] mod int_test;`
+  properties.yml      # optional: properties of several atoms together (see Properties)
+  property_test.rs    #   proptest harnesses it lists, `#[cfg(test)] mod property_test;`
+  proof.rs            #   Kani harnesses it lists, `#[cfg(kani)] mod proof;`
   <name>_type.rs      # file atom: types and port traits, no function body, no impl
   <name>_const.rs     # file atom: literal constants
   <name>/             # folder atom (logic)
     mod.rs            #   barrel: `mod entry;`, `#[cfg(test)] mod unit_test;`, `pub use entry::...;`
     entry.rs          #   the atom's one primary item
     unit_test.rs      #   required
-    proof.rs          #   optional Kani proof harnesses, `#[cfg(kani)] mod proof;`
+    properties.yml    #   optional: the atom's properties (see Properties)
+    property_test.rs  #   proptest harnesses it lists, `#[cfg(test)] mod property_test;`
+    proof.rs          #   Kani harnesses it lists, `#[cfg(kani)] mod proof;`
   domains/            # optional subdomains, same grammar
 ```
 
@@ -94,6 +103,28 @@ scenarios:
 the domain's public surface (`use super::{...}`) and runs the atoms together; `unit_test.rs` tests one
 atom alone.
 
+### Properties
+
+A property is a relation that holds for every input, over one run or several (metamorphic). Each is
+declared in the `properties.yml` of the smallest unit holding every function it calls, an atom or a
+domain, with its `why`, its claim (`holds`), its `inputs` fn and, per file checking it, the scope:
+
+```yaml
+properties:
+  - id: pushed_item_is_held_once
+    why: callers keep lists free of duplicates with push_unique, and rely on finding what they pushed
+    holds: pushing x into a list without duplicates leaves x in it exactly once, and returns
+      true exactly when x was not there before
+    inputs: any_unique_items_and_item
+    checked_by:
+      proof.rs: u8 items, every list of up to 3 items            # Kani: proven
+      property_test.rs: u8 items, sampled lists of up to 64 items  # proptest: sampled
+```
+
+Each listed file holds exactly one harness per property (`#[test] fn <id>` or `#[kani::proof] fn
+<id>`) and the `inputs` fn; no harness goes undeclared. Properties are optional: whether one is worth
+writing is a judgment, guided by [.agents/memory/testing.md](.agents/memory/testing.md).
+
 Names are `snake_case`. Import a domain through its `mod.rs` re-exports (`ygg_domain::graph::Prompt`).
 Every Rust file stays under the line limit in [.bloup/limits.ts](.bloup/limits.ts); function size and
 complexity ceilings are in [clippy.toml](clippy.toml).
@@ -104,13 +135,17 @@ complexity ceilings are in [clippy.toml](clippy.toml).
 | --- | --- |
 | Atom shapes, domain grammar, every atom declared in its `mod.rs`, file length | `.bloup/traits/` (bca traits) |
 | Scenarios: `scenarios.yml` well formed, one int test per scenario | `.bloup/traits/scenarios/` |
+| Properties: `properties.yml` well formed, one harness per property in each file it lists; proofs within the unwind and length limits | `.bloup/traits/properties/` (limits in `.bloup/limits.ts`) |
 | Every `.rs` file is an entry or part of an atom | `.bloup/scopes/rustSources.ts` |
 | Family dependency direction and allowed external crates | `.bloup/scopes/crateDependencies.ts` |
 | Each logic atom's `entry.rs` fully run (lines and regions) by its own `unit_test.rs` alone | `.bloup/quality/` (`cargo llvm-cov`, threshold in `.bloup/limits.ts`) |
 | Format, lints (clippy pedantic), tests | `cargo fmt`, `cargo clippy`, `cargo test` |
-| Proofs | `cargo kani` |
+| Proofs proven, each within a timeout | `.bloup/quality/verify.ts` (`cargo kani`, timeout in `.bloup/limits.ts`) |
 
-`npm run check` runs all but the proofs; `npm run verify` runs the proofs.
+`npm run check` runs all but the proofs, and is the loop agents work in. `npm run verify` runs the
+proofs, which take seconds to minutes each: a person runs it occasionally (before a merge, a
+milestone). It records each proof's verdict and time in `.bloup/.cache/proofs.json`, and Kani's full
+output in `.bloup/.cache/verify.log`.
 
 Atom coverage counts **regions**, not only lines: `foo()?` is one line but two regions, and the
 error path must run too. Logic that no test can reach is a design smell; split it out (the CLI demo
@@ -127,7 +162,10 @@ writes a page per file, each line colored by its run count, to `target/llvm-cov/
 `kani::any()`, and Kani proves its assertions (and the absence of panics and overflows) for *every*
 input within the loop bounds. It needs no annotations in production code and runs on stable Rust.
 Its limit is bounds: it proves "for all graphs up to this size", which suits the small pure atoms of
-`core/utils` and `core/extensions`.
+`core/utils` and `core/extensions`. A proof is a property checked by `proof.rs`, declared in
+`properties.yml` with the scope it covers. Its time follows the shape of the formula Kani builds,
+not the number of inputs, and cannot be predicted: bca bounds the shape (`maxUnwind`,
+`maxSymbolicLen`), and `npm run verify` stops each proof at `proofTimeoutSeconds`.
 
 **Creusot** later, for the few algorithms that deserve an unbounded proof (graph merge, layout
 invariants): `#[requires]`/`#[ensures]` contracts in `entry.rs`, proven through Why3. It is more

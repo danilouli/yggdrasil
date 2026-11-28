@@ -1,0 +1,9 @@
+properties:
+  - id: adds_exactly_the_session_or_nothing
+    why: callers rely on a refused session leaving no trace, and an accepted one changing nothing
+      but the session list
+    holds: on any graph, consistent or not, add_session either appends exactly that session and
+      changes nothing else, or refuses and leaves the graph as it was
+    inputs: any_graph_and_session
+    checked_by:
+      property_test.rs: sampled graphs of up to 4 sessions, 6 prompts and 6 edges over ids 0..6

@@ -21,11 +21,8 @@ fn edges_point_at_known_prompts(graph: &Graph) -> bool {
     })
 }
 
-/// Whatever the prompt id and target session, appending keeps every edge
-/// between prompts the graph holds, and adds at most one edge.
-#[kani::proof]
-#[kani::unwind(5)]
-fn appending_keeps_edges_between_known_prompts() {
+/// Two sessions, the second forked from a prompt of the first, and any prompt to append.
+fn any_graph_and_prompt() -> (Graph, Prompt) {
     let root = PromptId(kani::any());
     let mut graph = Graph::default();
     graph.sessions.push(session(0, None));
@@ -35,12 +32,20 @@ fn appending_keeps_edges_between_known_prompts() {
         session: SessionId(0),
         text: String::new(),
     });
-    let edges_before = graph.edges.len();
     let appended = Prompt {
         id: PromptId(kani::any()),
         session: SessionId(kani::any()),
         text: String::new(),
     };
+    (graph, appended)
+}
+
+/// See `appending_keeps_edges_between_known_prompts` in properties.yml.
+#[kani::proof]
+#[kani::unwind(5)]
+fn appending_keeps_edges_between_known_prompts() {
+    let (mut graph, appended) = any_graph_and_prompt();
+    let edges_before = graph.edges.len();
     let _ = append_prompt(&mut graph, appended);
     assert!(edges_point_at_known_prompts(&graph));
     assert!(graph.edges.len() <= edges_before + 1);

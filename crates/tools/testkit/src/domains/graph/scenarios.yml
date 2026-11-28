@@ -1,0 +1,4 @@
+scenarios:
+  - id: the_same_seed_gives_the_same_graphs_and_steps
+    title: generators sampled twice give the same values
+    then: Sampling graphs and steps twice gives equal results, so a unit test of a generator never flickers.

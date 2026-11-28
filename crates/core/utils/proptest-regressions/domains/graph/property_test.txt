@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 9ab301a5358f1c35e93dcd70bdf9c8d5dee1b75a949572dca9629822a921222c # shrinks to steps = [AddSession(Session { id: SessionId(1), agent: AgentId(0), project: ProjectId(0), forked_from: Some(PromptId(2)) }), AppendPrompt(Prompt { id: PromptId(0), session: SessionId(1), text: "" })]
+cc 16a2a51361eb2cad045810fb1b5e4aa48e85ff324ca10330e5263a8f9f54c3a2 # shrinks to steps = [AddSession(Session { id: SessionId(1), agent: AgentId(0), project: ProjectId(0), forked_from: None }), AppendPrompt(Prompt { id: PromptId(3), session: SessionId(1), text: "" }), AddSession(Session { id: SessionId(3), agent: AgentId(0), project: ProjectId(0), forked_from: None }), AddSession(Session { id: SessionId(5), agent: AgentId(0), project: ProjectId(0), forked_from: None }), AppendPrompt(Prompt { id: PromptId(5), session: SessionId(1), text: "" }), AppendPrompt(Prompt { id: PromptId(5), session: SessionId(5), text: "" })]
+cc a22957e7ac5d4e8a3a0a055e3f904af0dbec005aacf41770905b376758792aed # shrinks to steps = [AddSession(Session { id: SessionId(0), agent: AgentId(0), project: ProjectId(0), forked_from: None }), AppendPrompt(Prompt { id: PromptId(0), session: SessionId(0), text: "" }), AddSession(Session { id: SessionId(4), agent: AgentId(0), project: ProjectId(0), forked_from: None }), AppendPrompt(Prompt { id: PromptId(0), session: SessionId(4), text: "" }), AppendPrompt(Prompt { id: PromptId(2), session: SessionId(0), text: "" }), AppendPrompt(Prompt { id: PromptId(2), session: SessionId(4), text: "" })]
+cc 855d9d3139d90f5315bcf93b9c0854e56ea36489c7676866a63ca842c5e12794 # shrinks to steps = [AddSession(Session { id: SessionId(5), agent: AgentId(0), project: ProjectId(0), forked_from: None }), AppendPrompt(Prompt { id: PromptId(3), session: SessionId(5), text: "" }), AddSession(Session { id: SessionId(5), agent: AgentId(0), project: ProjectId(0), forked_from: None })]

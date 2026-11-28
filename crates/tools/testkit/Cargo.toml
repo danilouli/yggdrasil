@@ -1,0 +1,13 @@
+[package]
+name = "ygg-testkit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+proptest.workspace = true
+ygg-domain.workspace = true
+
+[lints]
+workspace = true
