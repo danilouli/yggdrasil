@@ -1,19 +1,9 @@
 # Architecture
 
-Yggdrasil is an agent development environment whose main view is one graph of every agent's work.
-Sessions of different agents and projects live in the same graph:
-
-- **A session is a node**: one harness conversation, holding its chain of prompts
-  (`Session::prompts`), shown inside its node.
-- **A prompt** is named by its session and its id (`PromptRef`): ids are unique within a session
-  only, as a harness numbers the prompts of its own conversation.
-- **A fork** is a new session started from a prompt of another, through the harness's own fork: it
-  inherits the transcript up to and including that prompt. Its edge leaves from that prompt
-  (`Session::forked_from`). A prompt can be forked any number of times; the original goes on.
-- **A merge** is context only: the part of one session's transcript the target does not know yet
-  (`unseen_prompts`) is injected into the target as a new prompt, and the merge edge (`Merge`)
-  goes from the last merged prompt to that one. What the target already knows is left out: the history both inherited, and
-  what earlier merges brought. The injected text may be compacted first.
+Yggdrasil keeps the trace of every agent session, of every harness and project, in one graph:
+sessions are its nodes, linked by forks and merges, and a session is mounted into a harness (Claude
+Code, Cursor…) to run. The model and its principles are in [DESIGN.md](DESIGN.md); this file is how
+the code is laid out.
 
 The architecture follows [Bloup](../Bloup)'s atomic layout, loosened for a start: clean separation of
 concerns, small atomic files, a one-way dependency direction. The rules are checked, not just written:
@@ -30,8 +20,8 @@ Every crate is `crates/<family>/<name>/`, except the four core crates at `crates
 | `core/utils` | Pure business rules over domain types: values in, values out | `ygg-utils` |
 | `core/usages` | Business flows taking their ports as arguments | `ygg-usages` |
 | `libs/*` | Shared technical or UI code (graph layout, widgets) | — |
-| `drivers/*` | I/O and heavy crates, no domain type (PTY, file watching, SQLite, transcript parsing) | — |
-| `injectables/*` | Implementations of domain ports, no secret | `ygg-memory-store` |
+| `drivers/*` | I/O and heavy crates, no domain type (PTY, file watching, SQLite, reading and writing harness transcripts) | — |
+| `injectables/*` | Implementations of domain ports, no secret (the store; later, one adapter per harness) | `ygg-memory-store` |
 | `operators/*` | The only place usages meet their injectables | `ygg-local` |
 | `apps/*` | What a user runs: the CLI now, the graph UI later | `ygg-cli` (`ygg`) |
 | `tools/*` | Developer helpers that never decide what gets accepted; reach other crates only as dev-dependencies | `ygg-testkit` (shared proptest generators) |

@@ -1,7 +1,8 @@
 # Yggdrasil
 
-An agent development environment whose main view is one big graph of every agent's prompts,
-sessions and forks, across all projects. Rust, atomic architecture checked by bca.
+An agent development environment that keeps the trace of every agent session, across harnesses and
+projects, in one graph of sessions, forks and merges, and mounts sessions into a harness (Claude Code,
+Cursor…) to run them. See [DESIGN.md](DESIGN.md). Rust, atomic architecture checked by bca.
 
 Rust comes from rustup, pinned by `rust-toolchain.toml`.
 
