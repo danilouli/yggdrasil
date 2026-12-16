@@ -17,7 +17,6 @@ publish = false
 # Every internal crate another crate depends on, so it declares `ygg-x.workspace = true`.
 # Which crate may depend on which is checked by `.bloup/families.ts`.
 [workspace.dependencies]
-ygg-extensions = { path = "crates/core/extensions" }
 ygg-domain = { path = "crates/core/domain" }
 ygg-utils = { path = "crates/core/utils" }
 ygg-usages = { path = "crates/core/usages" }
