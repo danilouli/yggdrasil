@@ -3,18 +3,28 @@ properties:
     why: the graph view draws a fork edge from the prompt a session forked at; whatever agents
       do, accepted or refused, that prompt must be one the graph holds
     holds: after each step of any sequence of add_session and append_prompt calls, from an empty
-      graph, every session's forked_from names a prompt the graph holds
+      graph, every session's forked_from names a session the graph holds, and a prompt that
+      session holds
     inputs: any_graph_steps
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
   - id: ids_stay_unique
-    why: sessions and prompts are found by id everywhere (forks, merges, the view); two with the
-      same id would make every lookup ambiguous
+    why: sessions are found by id, prompts by their session and id, everywhere (forks, merges,
+      the view); two with the same id would make every lookup ambiguous
     holds: after any sequence of add_session and append_prompt calls, from an empty graph, no two
-      sessions share an id and no two prompts share an id
+      sessions share an id and no two prompts of one session share an id
     inputs: any_graph_steps
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
+  - id: a_fork_holds_its_parents_transcript_up_to_the_fork_point_then_its_own
+    why: a fork's harness starts with the transcript up to the prompt it forked at, not its
+      parent's whole history; merges and the view both rely on where that history stops
+    holds: on a graph built by any sequence of add_session and append_prompt calls, the transcript
+      of every fork is its parent's whole transcript cut after the fork point, then the fork's own
+      prompts, in order
+    inputs: any_graph_steps
+    checked_by:
+      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, every fork of the graph
   - id: a_fork_merged_into_its_parent_brings_only_its_own_prompts
     why: a fork shares its parent's history up to the fork point; injecting that history again
       would duplicate it in the parent's context

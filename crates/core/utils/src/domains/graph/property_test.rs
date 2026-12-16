@@ -1,5 +1,5 @@
 use proptest::prelude::*;
-use ygg_domain::graph::{Graph, Merge, Prompt, PromptId, SessionId};
+use ygg_domain::graph::{Graph, Merge, Prompt, PromptId, PromptRef, Session, SessionId};
 use ygg_testkit::graph::{GraphStep, any_graph_steps};
 
 use super::{add_session, append_prompt, transcript, unseen_prompts};
@@ -8,7 +8,7 @@ use super::{add_session, append_prompt, transcript, unseen_prompts};
 fn apply(graph: &mut Graph, step: GraphStep) {
     let _refused = match step {
         GraphStep::AddSession(session) => add_session(graph, session),
-        GraphStep::AppendPrompt(prompt) => append_prompt(graph, prompt),
+        GraphStep::AppendPrompt(session, prompt) => append_prompt(graph, session, prompt),
     };
 }
 
@@ -26,6 +26,25 @@ fn all_distinct(ids: &[u64]) -> bool {
         .all(|(index, id)| !ids[..index].contains(id))
 }
 
+fn holds(graph: &Graph, point: PromptRef) -> bool {
+    let session = graph
+        .sessions
+        .iter()
+        .find(|known| known.id == point.session);
+    session.is_some_and(|known| known.prompts.iter().any(|prompt| prompt.id == point.prompt))
+}
+
+/// The session's own prompts, as references, in order.
+fn own(session: &Session) -> Vec<PromptRef> {
+    let prompts = session.prompts.iter();
+    prompts
+        .map(|prompt| PromptRef {
+            session: session.id,
+            prompt: prompt.id,
+        })
+        .collect()
+}
+
 /// Steps building a graph, and two picks among its sessions (taken modulo their number).
 fn any_graph_steps_and_two_picks() -> impl Strategy<Value = (Vec<GraphStep>, usize, usize)> {
     (any_graph_steps(), 0..4_usize, 0..4_usize)
@@ -39,15 +58,14 @@ fn merge_all(graph: &mut Graph, from: SessionId, into: SessionId) {
     let injected = PromptId(100 + graph.merges.len() as u64);
     let prompt = Prompt {
         id: injected,
-        session: into,
         text: String::new(),
     };
-    append_prompt(graph, prompt).unwrap();
-    graph.merges.push(Merge {
-        from,
-        up_to,
-        into: injected,
-    });
+    append_prompt(graph, into, prompt).unwrap();
+    let into = PromptRef {
+        session: into,
+        prompt: injected,
+    };
+    graph.merges.push(Merge { from: up_to, into });
 }
 
 proptest! {
@@ -56,9 +74,8 @@ proptest! {
         let mut graph = Graph::default();
         for step in steps {
             apply(&mut graph, step);
-            let forks = graph.sessions.iter().filter_map(|session| session.forked_from);
-            let held = |id| graph.prompts.iter().any(|prompt: &Prompt| prompt.id == id);
-            prop_assert!(forks.clone().all(held));
+            let mut forks = graph.sessions.iter().filter_map(|session| session.forked_from);
+            prop_assert!(forks.all(|point| holds(&graph, point)));
         }
     }
 
@@ -66,9 +83,26 @@ proptest! {
     fn ids_stay_unique(steps in any_graph_steps()) {
         let graph = build(steps);
         let sessions: Vec<u64> = graph.sessions.iter().map(|session| session.id.0).collect();
-        let prompts: Vec<u64> = graph.prompts.iter().map(|prompt| prompt.id.0).collect();
         prop_assert!(all_distinct(&sessions));
-        prop_assert!(all_distinct(&prompts));
+        for session in &graph.sessions {
+            let prompts: Vec<u64> = session.prompts.iter().map(|prompt| prompt.id.0).collect();
+            prop_assert!(all_distinct(&prompts));
+        }
+    }
+
+    #[test]
+    fn a_fork_holds_its_parents_transcript_up_to_the_fork_point_then_its_own(
+        steps in any_graph_steps(),
+    ) {
+        let graph = build(steps);
+        for fork in &graph.sessions {
+            let Some(point) = fork.forked_from else { continue };
+            let mut expected = transcript(&graph, point.session, None);
+            let cut = expected.iter().position(|&held| held == point).unwrap();
+            expected.truncate(cut + 1);
+            expected.extend(own(fork));
+            prop_assert_eq!(transcript(&graph, fork.id, None), expected);
+        }
     }
 
     #[test]
@@ -76,10 +110,7 @@ proptest! {
         let graph = build(steps);
         for fork in &graph.sessions {
             let Some(point) = fork.forked_from else { continue };
-            let parent = graph.prompts.iter().find(|prompt| prompt.id == point).unwrap().session;
-            let own: Vec<PromptId> = graph.prompts.iter()
-                .filter(|prompt| prompt.session == fork.id).map(|prompt| prompt.id).collect();
-            prop_assert_eq!(unseen_prompts(&graph, fork.id, parent), Ok(own));
+            prop_assert_eq!(unseen_prompts(&graph, fork.id, point.session), Ok(own(fork)));
         }
     }
 

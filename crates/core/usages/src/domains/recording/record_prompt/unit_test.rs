@@ -16,10 +16,9 @@ impl GraphStore for FakeStore {
     }
 }
 
-fn prompt(id: u64, session: u64) -> Prompt {
+fn prompt(id: u64) -> Prompt {
     Prompt {
         id: PromptId(id),
-        session: SessionId(session),
         text: String::new(),
     }
 }
@@ -32,15 +31,16 @@ fn saves_the_recorded_prompt() {
         agent: AgentId(1),
         project: ProjectId(1),
         forked_from: None,
+        prompts: Vec::new(),
     });
-    assert_eq!(record_prompt(&mut store, prompt(1, 1)), Ok(()));
-    assert_eq!(store.0.prompts, [prompt(1, 1)]);
+    assert_eq!(record_prompt(&mut store, SessionId(1), prompt(1)), Ok(()));
+    assert_eq!(store.0.sessions[0].prompts, [prompt(1)]);
 }
 
 #[test]
 fn leaves_the_store_untouched_on_error() {
     let mut store = FakeStore::default();
-    let result = record_prompt(&mut store, prompt(1, 9));
+    let result = record_prompt(&mut store, SessionId(9), prompt(1));
     assert_eq!(result, Err(GraphError::UnknownSession(SessionId(9))));
-    assert_eq!(store.0.prompts, []);
+    assert_eq!(store.0, Graph::default());
 }

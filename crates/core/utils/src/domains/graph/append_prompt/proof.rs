@@ -2,42 +2,37 @@ use ygg_domain::graph::{AgentId, Graph, ProjectId, Prompt, PromptId, Session, Se
 
 use super::entry::append_prompt;
 
-fn session(id: u64) -> Session {
-    Session {
-        id: SessionId(id),
-        agent: AgentId(1),
-        project: ProjectId(1),
-        forked_from: None,
+fn prompt(id: u64) -> Prompt {
+    Prompt {
+        id: PromptId(id),
+        text: String::new(),
     }
 }
 
-/// One session holding one prompt of any id, and any prompt to append.
-fn any_graph_and_prompt() -> (Graph, Prompt) {
-    let mut graph = Graph::default();
-    graph.sessions.push(session(0));
-    graph.prompts.push(Prompt {
-        id: PromptId(kani::any()),
-        session: SessionId(0),
-        text: String::new(),
-    });
-    let appended = Prompt {
-        id: PromptId(kani::any()),
-        session: SessionId(kani::any()),
-        text: String::new(),
+/// One session holding one prompt of any id, any target session, and a prompt of any id.
+fn any_graph_session_and_prompt() -> (Graph, SessionId, Prompt) {
+    let held = Session {
+        id: SessionId(0),
+        agent: AgentId(1),
+        project: ProjectId(1),
+        forked_from: None,
+        prompts: vec![prompt(kani::any())],
     };
-    (graph, appended)
+    let graph = Graph {
+        sessions: vec![held],
+        merges: Vec::new(),
+    };
+    (graph, SessionId(kani::any()), prompt(kani::any()))
 }
 
 /// See `accepted_prompts_have_a_known_session_and_a_fresh_id` in properties.yml.
 #[kani::proof]
 #[kani::unwind(3)]
 fn accepted_prompts_have_a_known_session_and_a_fresh_id() {
-    let (mut graph, appended) = any_graph_and_prompt();
-    let first = graph.prompts[0].id;
-    let accepted = append_prompt(&mut graph, appended.clone()).is_ok();
-    assert_eq!(
-        accepted,
-        appended.session == SessionId(0) && appended.id != first
-    );
-    assert_eq!(graph.prompts.len(), if accepted { 2 } else { 1 });
+    let (mut graph, session, appended) = any_graph_session_and_prompt();
+    let first = graph.sessions[0].prompts[0].id;
+    let accepted = append_prompt(&mut graph, session, appended.clone()).is_ok();
+    assert_eq!(accepted, session == SessionId(0) && appended.id != first);
+    let held = graph.sessions[0].prompts.len();
+    assert_eq!(held, if accepted { 2 } else { 1 });
 }

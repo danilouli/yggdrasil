@@ -3,13 +3,16 @@
 Yggdrasil is an agent development environment whose main view is one graph of every agent's work.
 Sessions of different agents and projects live in the same graph:
 
-- **A session is a node**: one harness conversation, a chain of prompts shown inside its node.
+- **A session is a node**: one harness conversation, holding its chain of prompts
+  (`Session::prompts`), shown inside its node.
+- **A prompt** is named by its session and its id (`PromptRef`): ids are unique within a session
+  only, as a harness numbers the prompts of its own conversation.
 - **A fork** is a new session started from a prompt of another, through the harness's own fork: it
   inherits the transcript up to and including that prompt. Its edge leaves from that prompt
   (`Session::forked_from`). A prompt can be forked any number of times; the original goes on.
 - **A merge** is context only: the part of one session's transcript the target does not know yet
   (`unseen_prompts`) is injected into the target as a new prompt, and the merge edge (`Merge`)
-  points at that prompt. What the target already knows is left out: the history both inherited, and
+  goes from the last merged prompt to that one. What the target already knows is left out: the history both inherited, and
   what earlier merges brought. The injected text may be compacted first.
 
 The architecture follows [Bloup](../Bloup)'s atomic layout, loosened for a start: clean separation of
@@ -167,7 +170,8 @@ writes a page per file, each line colored by its run count, to `target/llvm-cov/
 
 **Kani** first: a bounded model checker. A harness in `proof.rs` reads like a test whose inputs are
 `kani::any()`, and Kani proves its assertions (and the absence of panics and overflows) for *every*
-input within the loop bounds. It needs no annotations in production code and runs on stable Rust.
+input within the loop bounds. It needs no annotations in production code, and the code stays on
+stable Rust (`cargo kani` brings its own pinned nightly).
 Its limit is bounds: it proves "for all graphs up to this size", which suits the small pure atoms of
 `core/utils` and `core/extensions`. A proof is a property checked by `proof.rs`, declared in
 `properties.yml` with the scope it covers. Its time follows the shape of the formula Kani builds,

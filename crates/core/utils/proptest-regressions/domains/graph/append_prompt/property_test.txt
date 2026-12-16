@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc c463cb1b56378ae364f79097f1d901727a956d37a27db05cbe8da5cd86670527 # shrinks to (mut graph, prompt) = (Graph { sessions: [Session { id: SessionId(3), agent: AgentId(0), project: ProjectId(0), forked_from: None }], prompts: [Prompt { id: PromptId(2), session: SessionId(3), text: "" }], edges: [] }, Prompt { id: PromptId(0), session: SessionId(3), text: "" })
+cc d6fcb657711a5f951195f90349505604417f32f72fb8eceb2c7b09d28a3ad03c # shrinks to (mut graph, session, prompt) = (Graph { sessions: [Session { id: SessionId(2), agent: AgentId(0), project: ProjectId(0), forked_from: None, prompts: [] }, Session { id: SessionId(0), agent: AgentId(0), project: ProjectId(0), forked_from: None, prompts: [] }], merges: [] }, SessionId(2), Prompt { id: PromptId(0), text: "" })

@@ -1,21 +1,32 @@
-use ygg_domain::graph::{Graph, PromptId, SessionId};
+use ygg_domain::graph::{Graph, PromptId, PromptRef, Session, SessionId};
 
-/// The session a fork of `session` started from, and the prompt it forked at.
+fn find(graph: &Graph, session: SessionId) -> Option<&Session> {
+    graph.sessions.iter().find(|known| known.id == session)
+}
+
+/// The session a fork of `session` started from, and the prompt it forked at, when that session
+/// holds it.
 fn parent(graph: &Graph, session: SessionId) -> Option<(SessionId, Option<PromptId>)> {
-    let fork = graph
-        .sessions
+    let point = find(graph, session)?.forked_from?;
+    let parent = find(graph, point.session)?;
+    let held = parent
+        .prompts
         .iter()
-        .find(|known| known.id == session)?
-        .forked_from?;
-    let owner = graph.prompts.iter().find(|prompt| prompt.id == fork)?;
-    Some((owner.session, Some(fork)))
+        .any(|prompt| prompt.id == point.prompt);
+    held.then_some((point.session, Some(point.prompt)))
 }
 
 /// The prompts of `session` itself, in order, up to and including `up_to` when it is one of them.
-fn own_prompts(graph: &Graph, session: SessionId, up_to: Option<PromptId>) -> Vec<PromptId> {
+fn own_prompts(graph: &Graph, session: SessionId, up_to: Option<PromptId>) -> Vec<PromptRef> {
+    let Some(known) = find(graph, session) else {
+        return Vec::new();
+    };
     let mut prompts = Vec::new();
-    for prompt in graph.prompts.iter().filter(|p| p.session == session) {
-        prompts.push(prompt.id);
+    for prompt in &known.prompts {
+        prompts.push(PromptRef {
+            session,
+            prompt: prompt.id,
+        });
         if Some(prompt.id) == up_to {
             break;
         }
@@ -27,7 +38,7 @@ fn own_prompts(graph: &Graph, session: SessionId, up_to: Option<PromptId>) -> Ve
 /// the sessions it forked from, up to each fork point, then its own prompts, up to and including
 /// `up_to` when it is one of them. Empty for an unknown session. A cycle of forks, which
 /// `add_session` never builds, is followed once around.
-pub fn transcript(graph: &Graph, session: SessionId, up_to: Option<PromptId>) -> Vec<PromptId> {
+pub fn transcript(graph: &Graph, session: SessionId, up_to: Option<PromptId>) -> Vec<PromptRef> {
     let mut chain = vec![(session, up_to)];
     while let Some((parent, fork)) = parent(graph, chain[chain.len() - 1].0) {
         if chain.iter().any(|&(known, _)| known == parent) {

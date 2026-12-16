@@ -1,16 +1,19 @@
-use ygg_domain::graph::{Graph, Merge, Session};
+use ygg_domain::graph::{Graph, Merge, PromptRef, Session};
+
+fn named(point: PromptRef) -> String {
+    format!("session {} #{}", point.session.0, point.prompt.0)
+}
 
 fn session_line(session: &Session) -> String {
     let fork = session
         .forked_from
-        .map_or_else(String::new, |from| format!(", forked from #{}", from.0));
+        .map_or_else(String::new, |from| format!(", forked from {}", named(from)));
     let (id, agent) = (session.id.0, session.agent.0);
     format!("session {id} (agent {agent}{fork})")
 }
 
 fn merge_line(merge: &Merge) -> String {
-    let (from, up_to, into) = (merge.from.0, merge.up_to.0, merge.into.0);
-    format!("  session {from} up to #{up_to} => #{into}")
+    format!("  {} => {}", named(merge.from), named(merge.into))
 }
 
 /// Renders `graph` as text: each session with its prompts, then the merges, if any.
@@ -18,7 +21,7 @@ pub fn render_graph(graph: &Graph) -> String {
     let mut lines = Vec::new();
     for session in &graph.sessions {
         lines.push(session_line(session));
-        let prompts = graph.prompts.iter().filter(|p| p.session == session.id);
+        let prompts = session.prompts.iter();
         lines.extend(prompts.map(|p| format!("  #{} {}", p.id.0, p.text)));
     }
     if !graph.merges.is_empty() {

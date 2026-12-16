@@ -1,4 +1,4 @@
-use super::{AgentId, ProjectId, PromptId};
+use super::{AgentId, ProjectId, Prompt, PromptRef};
 
 /// Identifies one session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -12,5 +12,7 @@ pub struct Session {
     pub project: ProjectId,
     /// The prompt this session branched from, when it is a fork: the fork starts with the
     /// transcript up to and including that prompt.
-    pub forked_from: Option<PromptId>,
+    pub forked_from: Option<PromptRef>,
+    /// Its prompts, in the order they were sent.
+    pub prompts: Vec<Prompt>,
 }

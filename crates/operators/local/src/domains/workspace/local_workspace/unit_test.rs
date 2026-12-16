@@ -11,15 +11,15 @@ fn records_a_session_of_two_prompts() {
             agent: AgentId(1),
             project: ProjectId(1),
             forked_from: None,
+            prompts: Vec::new(),
         })
         .unwrap();
     let prompts = [1, 2].map(|id| Prompt {
         id: PromptId(id),
-        session: SessionId(1),
         text: String::new(),
     });
     for prompt in prompts.clone() {
-        workspace.record_prompt(prompt).unwrap();
+        workspace.record_prompt(SessionId(1), prompt).unwrap();
     }
-    assert_eq!(workspace.graph().prompts, prompts);
+    assert_eq!(workspace.graph().sessions[0].prompts, prompts);
 }

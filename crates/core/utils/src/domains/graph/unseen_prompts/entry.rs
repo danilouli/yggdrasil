@@ -1,20 +1,21 @@
-use ygg_domain::graph::{Graph, GraphError, Merge, PromptId, SessionId};
+use ygg_domain::graph::{Graph, GraphError, Merge, PromptRef, SessionId};
 use ygg_extensions::collections::push_unique;
 
 use crate::domains::graph::transcript;
 
 /// Every prompt `session` knows: its transcript, and for each merge injected into what it knows,
 /// what the merged session knew up to that merge.
-fn known_prompts(graph: &Graph, session: SessionId) -> Vec<PromptId> {
+fn known_prompts(graph: &Graph, session: SessionId) -> Vec<PromptRef> {
     let mut known = transcript(graph, session, None);
     let mut followed: Vec<Merge> = Vec::new();
-    let next = |known: &[PromptId], followed: &[Merge]| {
+    let next = |known: &[PromptRef], followed: &[Merge]| {
         let mut merges = graph.merges.iter().copied();
         merges.find(|merge| known.contains(&merge.into) && !followed.contains(merge))
     };
     while let Some(merge) = next(&known, &followed) {
         followed.push(merge);
-        for prompt in transcript(graph, merge.from, Some(merge.up_to)) {
+        let (source, up_to) = (merge.from.session, merge.from.prompt);
+        for prompt in transcript(graph, source, Some(up_to)) {
             push_unique(&mut known, prompt);
         }
     }
@@ -40,7 +41,7 @@ pub fn unseen_prompts(
     graph: &Graph,
     from: SessionId,
     into: SessionId,
-) -> Result<Vec<PromptId>, GraphError> {
+) -> Result<Vec<PromptRef>, GraphError> {
     check_known(graph, from)?;
     check_known(graph, into)?;
     let known = known_prompts(graph, into);

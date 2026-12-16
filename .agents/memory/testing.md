@@ -89,6 +89,11 @@ together.
   test: a bug in `add_session` must not shape the inputs meant to find it.
 - Draw ids from a small range (`ID_RANGE`), so values collide: duplicates, existing sessions, forks
   from existing prompts. Wide random ids almost never meet, and the interesting paths never run.
+- **Aim references** that name something by two ids or more (a fork point is a session *and* a
+  prompt): random ids almost never meet twice. `any_graph_steps` points most forks at a prompt an
+  earlier step sent, and most appends at a session an earlier step opened; before it did, 6 graphs
+  in 1000 held a fork, and the fork properties passed on almost nothing. Measure how often your
+  inputs reach the case a property is about.
 - For properties that must hold on *any* graph, consistent or not, use a raw generator
   (`any_graph`): refusal and "nothing else changes" properties want those.
 - Reuse `ygg-testkit` (`crates/tools/testkit`, dev-dependency only) before writing a generator. A

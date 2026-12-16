@@ -1,34 +1,42 @@
-use ygg_domain::graph::{AgentId, ProjectId, Prompt, PromptId, Session, SessionId};
+use ygg_domain::graph::{AgentId, ProjectId, Prompt, PromptId, PromptRef, Session, SessionId};
 
 use super::LocalWorkspace;
 
-fn session(id: u64, agent: u64, forked_from: Option<u64>) -> Session {
+fn session(id: u64, agent: u64, forked_from: Option<PromptRef>) -> Session {
     Session {
         id: SessionId(id),
         agent: AgentId(agent),
         project: ProjectId(1),
-        forked_from: forked_from.map(PromptId),
+        forked_from,
+        prompts: Vec::new(),
     }
 }
 
-fn prompt(id: u64, session: u64) -> Prompt {
+fn prompt(id: u64) -> Prompt {
     Prompt {
         id: PromptId(id),
-        session: SessionId(session),
         text: String::new(),
     }
 }
 
 #[test]
 fn a_workspace_records_a_fork_by_another_agent() {
+    let fork_point = PromptRef {
+        session: SessionId(1),
+        prompt: PromptId(1),
+    };
     let mut workspace = LocalWorkspace::default();
     workspace.open_session(session(1, 1, None)).unwrap();
-    workspace.record_prompt(prompt(1, 1)).unwrap();
-    workspace.open_session(session(2, 2, Some(1))).unwrap();
-    workspace.record_prompt(prompt(2, 2)).unwrap();
+    workspace.record_prompt(SessionId(1), prompt(1)).unwrap();
+    workspace
+        .open_session(session(2, 2, Some(fork_point)))
+        .unwrap();
+    workspace.record_prompt(SessionId(2), prompt(1)).unwrap();
     let graph = workspace.graph();
-    assert_eq!(
-        graph.sessions,
-        [session(1, 1, None), session(2, 2, Some(1))]
-    );
+    let forks: Vec<_> = graph
+        .sessions
+        .iter()
+        .map(|s| (s.agent, s.forked_from))
+        .collect();
+    assert_eq!(forks, [(AgentId(1), None), (AgentId(2), Some(fork_point))]);
 }

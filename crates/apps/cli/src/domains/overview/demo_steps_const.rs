@@ -25,10 +25,10 @@ pub const DEMO_STEPS: [DemoStep; 6] = [
     DemoStep::Open {
         session: 2,
         agent: 2,
-        forked_from: Some(2),
+        forked_from: Some((1, 2)),
     },
     DemoStep::Record {
-        prompt: 4,
+        prompt: 1,
         session: 2,
         text: "Try Creusot on the same core",
     },

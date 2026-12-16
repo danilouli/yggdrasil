@@ -1,4 +1,4 @@
-use ygg_domain::graph::{Graph, GraphError, GraphStore, Prompt, Session};
+use ygg_domain::graph::{Graph, GraphError, GraphStore, Prompt, Session, SessionId};
 use ygg_memory_store::store::MemoryGraphStore;
 use ygg_usages::recording::{open_session, record_prompt};
 
@@ -18,13 +18,13 @@ impl LocalWorkspace {
         open_session(&mut self.store, session)
     }
 
-    /// Records a prompt at the end of its session.
+    /// Records a prompt at the end of `session`.
     ///
     /// # Errors
     ///
     /// See [`record_prompt`].
-    pub fn record_prompt(&mut self, prompt: Prompt) -> Result<(), GraphError> {
-        record_prompt(&mut self.store, prompt)
+    pub fn record_prompt(&mut self, session: SessionId, prompt: Prompt) -> Result<(), GraphError> {
+        record_prompt(&mut self.store, session, prompt)
     }
 
     /// The current graph.
