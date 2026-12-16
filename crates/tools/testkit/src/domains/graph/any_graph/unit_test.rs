@@ -10,18 +10,18 @@ fn stays_within_its_sizes() {
             graph
                 .sessions
                 .iter()
-                .all(|session| session.prompts.len() <= 3)
+                .all(|session| session.turns.len() <= 3)
         );
         assert!(graph.merges.len() <= 3);
     }
 }
 
 #[test]
-fn gives_sessions_with_and_without_prompts() {
+fn gives_sessions_with_and_without_turns() {
     let graphs = sample(&any_graph(), 200);
     let sessions: Vec<_> = graphs.iter().flat_map(|graph| &graph.sessions).collect();
-    assert!(sessions.iter().any(|session| session.prompts.is_empty()));
-    assert!(sessions.iter().any(|session| !session.prompts.is_empty()));
+    assert!(sessions.iter().any(|session| session.turns.is_empty()));
+    assert!(sessions.iter().any(|session| !session.turns.is_empty()));
 }
 
 #[test]

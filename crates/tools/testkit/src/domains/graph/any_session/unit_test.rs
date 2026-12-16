@@ -3,12 +3,12 @@ use crate::domains::graph::{ID_RANGE, sample};
 use super::entry::any_session;
 
 #[test]
-fn draws_every_id_from_the_range_and_holds_no_prompt() {
+fn draws_every_id_from_the_range_and_holds_no_turn() {
     for session in sample(&any_session(), 200) {
         assert!(ID_RANGE.contains(&session.id.0));
         assert!(ID_RANGE.contains(&session.agent.0));
         assert!(ID_RANGE.contains(&session.project.0));
-        assert_eq!(session.prompts.len(), 0);
+        assert_eq!(session.turns.len(), 0);
     }
 }
 

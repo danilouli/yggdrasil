@@ -1,71 +1,71 @@
 properties:
-  - id: every_fork_point_is_a_known_prompt
-    why: the graph view draws a fork edge from the prompt a session forked at; whatever agents
-      do, accepted or refused, that prompt must be one the graph holds
-    holds: after each step of any sequence of add_session and append_prompt calls, from an empty
-      graph, every session's forked_from names a session the graph holds, and a prompt that
+  - id: every_fork_point_is_a_known_turn
+    why: the graph view draws a fork edge from the turn a session forked at; whatever agents
+      do, accepted or refused, that turn must be one the graph holds
+    holds: after each step of any sequence of add_session and append_turn calls, from an empty
+      graph, every session's forked_from names a session the graph holds, and a turn that
       session holds
     inputs: any_graph_steps
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
   - id: ids_stay_unique
-    why: sessions are found by id, prompts by their session and id, everywhere (forks, merges,
+    why: sessions are found by id, turns by their session and id, everywhere (forks, merges,
       the view); two with the same id would make every lookup ambiguous
-    holds: after any sequence of add_session and append_prompt calls, from an empty graph, no two
-      sessions share an id and no two prompts of one session share an id
+    holds: after any sequence of add_session and append_turn calls, from an empty graph, no two
+      sessions share an id and no two turns of one session share an id
     inputs: any_graph_steps
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, from an empty graph
   - id: a_fork_holds_its_parents_transcript_up_to_the_fork_point_then_its_own
-    why: a fork's harness starts with the transcript up to the prompt it forked at, not its
+    why: a fork's harness starts with the transcript up to the turn it forked at, not its
       parent's whole history; merges and the view both rely on where that history stops
-    holds: on a graph built by any sequence of add_session and append_prompt calls, the transcript
+    holds: on a graph built by any sequence of add_session and append_turn calls, the transcript
       of every fork is its parent's whole transcript cut after the fork point, then the fork's own
-      prompts, in order
+      turns, in order
     inputs: any_graph_steps
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, every fork of the graph
-  - id: a_fork_merged_into_its_parent_brings_only_its_own_prompts
+  - id: a_fork_merged_into_its_parent_brings_only_its_own_turns
     why: a fork shares its parent's history up to the fork point; injecting that history again
       would duplicate it in the parent's context
-    holds: on a graph built by any sequence of add_session and append_prompt calls, with no merge,
-      the unseen prompts of a fork for its parent are exactly the fork's own prompts, in order
+    holds: on a graph built by any sequence of add_session and append_turn calls, with no merge,
+      the unseen turns of a fork for its parent are exactly the fork's own turns, in order
     inputs: any_graph_steps
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, every fork of the graph
   - id: after_a_merge_nothing_is_left_to_merge
     why: merging a session again must inject only what it added since; right after a merge, that
       is nothing
-    holds: on a graph built by any sequence of add_session and append_prompt calls, after
-      recording the merge of every unseen prompt of a session into another (or into itself), as a
-      fresh prompt of the target, that session has no unseen prompt left for the target
+    holds: on a graph built by any sequence of add_session and append_turn calls, after
+      recording the merge of every unseen turn of a session into another (or into itself), as a
+      fresh turn of the target, that session has no unseen turn left for the target
     inputs: any_graph_steps_and_two_picks
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, then one merge between
         two sampled sessions of the graph
-  - id: unseen_prompts_follow_the_source_transcript
-    why: a merge injects part of the merged session's history, in the order it happened; a prompt
+  - id: unseen_turns_follow_the_source_transcript
+    why: a merge injects part of the merged session's history, in the order it happened; a turn
       from elsewhere, or out of order, would corrupt the target's context
-    holds: on any graph, consistent or not, for every two sessions, the unseen prompts are the
-      source's transcript with some prompts left out, the rest in the same order
+    holds: on any graph, consistent or not, for every two sessions, the unseen turns are the
+      source's transcript with some turns left out, the rest in the same order
     inputs: any_graph
     checked_by:
-      property_test.rs: sampled graphs of up to 4 sessions of up to 3 prompts each and 3 merges,
+      property_test.rs: sampled graphs of up to 4 sessions of up to 3 turns each and 3 merges,
         over ids 0..6, every ordered pair of their sessions
-  - id: unseen_prompts_are_not_in_the_target_transcript
+  - id: unseen_turns_are_not_in_the_target_transcript
     why: the target's harness already holds its own transcript; injecting any of it again would
       duplicate it in its context
-    holds: on any graph, consistent or not, for every two sessions, no unseen prompt is in the
+    holds: on any graph, consistent or not, for every two sessions, no unseen turn is in the
       target's transcript
     inputs: any_graph
     checked_by:
-      property_test.rs: sampled graphs of up to 4 sessions of up to 3 prompts each and 3 merges,
+      property_test.rs: sampled graphs of up to 4 sessions of up to 3 turns each and 3 merges,
         over ids 0..6, every ordered pair of their sessions
-  - id: a_merge_never_adds_unseen_prompts
-    why: a merge only adds to what the target knows; if it made more prompts unseen, merging would
+  - id: a_merge_never_adds_unseen_turns
+    why: a merge only adds to what the target knows; if it made more turns unseen, merging would
       inject history twice
-    holds: on a graph built by any sequence of add_session and append_prompt calls, after recording
-      the merge of any session into a target, the target's unseen prompts from any session are
+    holds: on a graph built by any sequence of add_session and append_turn calls, after recording
+      the merge of any session into a target, the target's unseen turns from any session are
       the ones before the merge with some left out, in the same order
     inputs: any_graph_steps_and_three_picks
     checked_by:
@@ -74,8 +74,8 @@ properties:
   - id: a_merge_passes_on_what_earlier_merges_brought
     why: merged context travels on; once B holds what C knew and A holds what B knew, merging C
       into A must inject nothing (the case random merges almost never chain)
-    holds: on a graph built by any sequence of add_session and append_prompt calls, after merging
-      all of C into B and then all of B into A, C has no unseen prompt left for A
+    holds: on a graph built by any sequence of add_session and append_turn calls, after merging
+      all of C into B and then all of B into A, C has no unseen turn left for A
     inputs: any_graph_steps_and_three_picks
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, then two chained merges

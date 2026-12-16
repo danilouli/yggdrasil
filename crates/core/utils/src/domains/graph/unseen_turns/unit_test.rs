@@ -1,33 +1,33 @@
 use ygg_domain::graph::{
-    AgentId, Graph, GraphError, Merge, ProjectId, Prompt, PromptId, PromptRef, Session, SessionId,
+    AgentId, Graph, GraphError, Merge, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
 };
 
-use super::entry::unseen_prompts;
+use super::entry::unseen_turns;
 
-fn at(session: u64, prompt: u64) -> PromptRef {
-    PromptRef {
+fn at(session: u64, turn: u64) -> TurnRef {
+    TurnRef {
         session: SessionId(session),
-        prompt: PromptId(prompt),
+        turn: TurnId(turn),
     }
 }
 
-fn session(id: u64, forked_from: Option<PromptRef>, prompts: &[u64]) -> Session {
+fn session(id: u64, forked_from: Option<TurnRef>, turns: &[u64]) -> Session {
     Session {
         id: SessionId(id),
         agent: AgentId(1),
         project: ProjectId(1),
         forked_from,
-        prompts: prompts
+        turns: turns
             .iter()
-            .map(|&id| Prompt {
-                id: PromptId(id),
+            .map(|&id| Turn {
+                id: TurnId(id),
                 text: String::new(),
             })
             .collect(),
     }
 }
 
-fn merge(from: PromptRef, into: PromptRef) -> Merge {
+fn merge(from: TurnRef, into: TurnRef) -> Merge {
     Merge { from, into }
 }
 
@@ -44,21 +44,21 @@ fn main_and_two_forks() -> Graph {
     }
 }
 
-/// Appends prompt `prompt` to session `session` of `graph`.
-fn push(graph: &mut Graph, session: usize, prompt: u64) {
-    let prompt = Prompt {
-        id: PromptId(prompt),
+/// Appends turn `turn` to session `session` of `graph`.
+fn push(graph: &mut Graph, session: usize, turn: u64) {
+    let turn = Turn {
+        id: TurnId(turn),
         text: String::new(),
     };
-    graph.sessions[session].prompts.push(prompt);
+    graph.sessions[session].turns.push(turn);
 }
 
-fn unseen(graph: &Graph, from: u64, into: u64) -> Result<Vec<PromptRef>, GraphError> {
-    unseen_prompts(graph, SessionId(from), SessionId(into))
+fn unseen(graph: &Graph, from: u64, into: u64) -> Result<Vec<TurnRef>, GraphError> {
+    unseen_turns(graph, SessionId(from), SessionId(into))
 }
 
 #[test]
-fn a_fork_brings_its_parent_only_its_own_prompts() {
+fn a_fork_brings_its_parent_only_its_own_turns() {
     let unseen = unseen(&main_and_two_forks(), 2, 1);
     assert_eq!(unseen, Ok(vec![at(2, 1), at(2, 2)]));
 }

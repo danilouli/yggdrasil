@@ -20,7 +20,7 @@ fn session(id: u64) -> Session {
         agent: AgentId(1),
         project: ProjectId(1),
         forked_from: None,
-        prompts: Vec::new(),
+        turns: Vec::new(),
     }
 }
 

@@ -1,12 +1,12 @@
-use super::{PromptRef, SessionId};
+use super::{SessionId, TurnRef};
 
 /// Why a change to the graph was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GraphError {
     DuplicateSession(SessionId),
-    /// A new session must start empty: prompts are added with `append_prompt`.
+    /// A new session must start empty: turns are added with `append_turn`.
     SessionNotEmpty(SessionId),
-    DuplicatePrompt(PromptRef),
+    DuplicateTurn(TurnRef),
     UnknownSession(SessionId),
-    UnknownPrompt(PromptRef),
+    UnknownTurn(TurnRef),
 }

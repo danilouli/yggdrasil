@@ -1,6 +1,6 @@
 use super::DemoStep;
 
-/// The demo: one session of three prompts, and a second agent's fork of its second prompt.
+/// The demo: one session of three turns, and a second agent's fork of its second turn.
 pub const DEMO_STEPS: [DemoStep; 6] = [
     DemoStep::Open {
         session: 1,
@@ -8,17 +8,17 @@ pub const DEMO_STEPS: [DemoStep; 6] = [
         forked_from: None,
     },
     DemoStep::Record {
-        prompt: 1,
+        turn: 1,
         session: 1,
         text: "Sketch the graph view",
     },
     DemoStep::Record {
-        prompt: 2,
+        turn: 2,
         session: 1,
         text: "Write it in Rust",
     },
     DemoStep::Record {
-        prompt: 3,
+        turn: 3,
         session: 1,
         text: "Prove the core with Kani",
     },
@@ -28,7 +28,7 @@ pub const DEMO_STEPS: [DemoStep; 6] = [
         forked_from: Some((1, 2)),
     },
     DemoStep::Record {
-        prompt: 1,
+        turn: 1,
         session: 2,
         text: "Try Creusot on the same core",
     },

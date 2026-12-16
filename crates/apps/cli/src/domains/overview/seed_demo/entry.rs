@@ -1,5 +1,5 @@
 use ygg_domain::graph::{
-    AgentId, GraphError, ProjectId, Prompt, PromptId, PromptRef, Session, SessionId,
+    AgentId, GraphError, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
 };
 use ygg_local::workspace::LocalWorkspace;
 
@@ -15,20 +15,20 @@ fn apply(workspace: &mut LocalWorkspace, step: DemoStep) -> Result<(), GraphErro
             id: SessionId(session),
             agent: AgentId(agent),
             project: ProjectId(1),
-            forked_from: forked_from.map(|(session, prompt)| PromptRef {
+            forked_from: forked_from.map(|(session, turn)| TurnRef {
                 session: SessionId(session),
-                prompt: PromptId(prompt),
+                turn: TurnId(turn),
             }),
-            prompts: Vec::new(),
+            turns: Vec::new(),
         }),
         DemoStep::Record {
-            prompt,
+            turn,
             session,
             text,
-        } => workspace.record_prompt(
+        } => workspace.record_turn(
             SessionId(session),
-            Prompt {
-                id: PromptId(prompt),
+            Turn {
+                id: TurnId(turn),
                 text: text.to_owned(),
             },
         ),

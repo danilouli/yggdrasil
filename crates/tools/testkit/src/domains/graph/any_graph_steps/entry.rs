@@ -1,8 +1,8 @@
 use proptest::collection::vec;
 use proptest::prelude::*;
-use ygg_domain::graph::{PromptRef, SessionId};
+use ygg_domain::graph::{SessionId, TurnRef};
 
-use crate::domains::graph::{GraphStep, ID_RANGE, any_prompt, any_session};
+use crate::domains::graph::{GraphStep, ID_RANGE, any_session, any_turn};
 
 /// A step, whether to aim its reference at something an earlier step made, and which one.
 type Draft = (GraphStep, bool, usize);
@@ -11,51 +11,51 @@ type Draft = (GraphStep, bool, usize);
 #[derive(Default)]
 struct Seen {
     sessions: Vec<SessionId>,
-    prompts: Vec<PromptRef>,
+    turns: Vec<TurnRef>,
 }
 
 fn pick<T: Copy>(seen: &[T], index: usize) -> Option<T> {
     (!seen.is_empty()).then(|| seen[index % seen.len()])
 }
 
-/// Points an aimed step at an earlier session or prompt, then records what it names.
+/// Points an aimed step at an earlier session or turn, then records what it names.
 fn aim(seen: &mut Seen, (step, aimed, index): Draft) -> GraphStep {
     match step {
         GraphStep::AddSession(mut session) => {
             if aimed && session.forked_from.is_some() {
-                session.forked_from = pick(&seen.prompts, index).or(session.forked_from);
+                session.forked_from = pick(&seen.turns, index).or(session.forked_from);
             }
             seen.sessions.push(session.id);
             GraphStep::AddSession(session)
         }
-        GraphStep::AppendPrompt(raw, prompt) => {
+        GraphStep::AppendTurn(raw, turn) => {
             let session = if aimed {
                 pick(&seen.sessions, index)
             } else {
                 None
             };
             let session = session.unwrap_or(raw);
-            let sent = PromptRef {
+            let sent = TurnRef {
                 session,
-                prompt: prompt.id,
+                turn: turn.id,
             };
-            seen.prompts.push(sent);
-            GraphStep::AppendPrompt(session, prompt)
+            seen.turns.push(sent);
+            GraphStep::AppendTurn(session, turn)
         }
     }
 }
 
 fn any_draft() -> impl Strategy<Value = Draft> {
-    let append = (ID_RANGE, any_prompt());
+    let append = (ID_RANGE, any_turn());
     let step = prop_oneof![
         any_session().prop_map(GraphStep::AddSession),
-        append.prop_map(|(session, prompt)| GraphStep::AppendPrompt(SessionId(session), prompt)),
+        append.prop_map(|(session, turn)| GraphStep::AppendTurn(SessionId(session), turn)),
     ];
     (step, prop::bool::weighted(0.75), any::<usize>())
 }
 
 /// Any sequence of up to 12 steps, as data. Three steps in four name what an earlier step opened
-/// or sent (an append its session, a fork its prompt), so forks and long sessions are common;
+/// or sent (an append its session, a fork its turn), so forks and long sessions are common;
 /// the others keep their raw ids from [`ID_RANGE`], so refusals happen too. Nothing here knows
 /// which steps the graph accepts: apply them with the code under test.
 pub fn any_graph_steps() -> impl Strategy<Value = Vec<GraphStep>> {

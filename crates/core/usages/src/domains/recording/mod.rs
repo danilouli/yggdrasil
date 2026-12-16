@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod int_test;
 mod open_session;
-mod record_prompt;
+mod record_turn;
 
 pub use open_session::open_session;
-pub use record_prompt::record_prompt;
+pub use record_turn::record_turn;

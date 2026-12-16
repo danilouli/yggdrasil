@@ -1,26 +1,24 @@
-use ygg_domain::graph::{
-    AgentId, Graph, ProjectId, Prompt, PromptId, PromptRef, Session, SessionId,
-};
+use ygg_domain::graph::{AgentId, Graph, ProjectId, Session, SessionId, Turn, TurnId, TurnRef};
 
 use super::entry::transcript;
 
-fn at(session: u64, prompt: u64) -> PromptRef {
-    PromptRef {
+fn at(session: u64, turn: u64) -> TurnRef {
+    TurnRef {
         session: SessionId(session),
-        prompt: PromptId(prompt),
+        turn: TurnId(turn),
     }
 }
 
-fn session(id: u64, forked_from: Option<(u64, u64)>, prompts: &[u64]) -> Session {
+fn session(id: u64, forked_from: Option<(u64, u64)>, turns: &[u64]) -> Session {
     Session {
         id: SessionId(id),
         agent: AgentId(1),
         project: ProjectId(1),
-        forked_from: forked_from.map(|(session, prompt)| at(session, prompt)),
-        prompts: prompts
+        forked_from: forked_from.map(|(session, turn)| at(session, turn)),
+        turns: turns
             .iter()
-            .map(|&id| Prompt {
-                id: PromptId(id),
+            .map(|&id| Turn {
+                id: TurnId(id),
                 text: String::new(),
             })
             .collect(),
@@ -35,7 +33,7 @@ fn graph(sessions: Vec<Session>) -> Graph {
 }
 
 /// Session 1 holds 1, 2, 3; session 2 forks at 2 and holds 1, 2; session 3 forks at 2's 1 and
-/// holds 1. Prompt ids repeat across sessions, as harnesses number them per conversation.
+/// holds 1. Turn ids repeat across sessions, as harnesses number them per conversation.
 fn three_generations() -> Graph {
     graph(vec![
         session(1, None, &[1, 2, 3]),
@@ -45,20 +43,20 @@ fn three_generations() -> Graph {
 }
 
 #[test]
-fn a_root_session_holds_its_own_prompts() {
+fn a_root_session_holds_its_own_turns() {
     let held = transcript(&three_generations(), SessionId(1), None);
     assert_eq!(held, [at(1, 1), at(1, 2), at(1, 3)]);
 }
 
 #[test]
-fn a_fork_holds_its_parents_prompts_up_to_each_fork_point() {
+fn a_fork_holds_its_parents_turns_up_to_each_fork_point() {
     let held = transcript(&three_generations(), SessionId(3), None);
     assert_eq!(held, [at(1, 1), at(1, 2), at(2, 1), at(3, 1)]);
 }
 
 #[test]
 fn stops_at_up_to() {
-    let held = transcript(&three_generations(), SessionId(2), Some(PromptId(1)));
+    let held = transcript(&three_generations(), SessionId(2), Some(TurnId(1)));
     assert_eq!(held, [at(1, 1), at(1, 2), at(2, 1)]);
 }
 
@@ -68,7 +66,7 @@ fn an_unknown_session_holds_nothing() {
 }
 
 #[test]
-fn a_fork_from_an_unknown_prompt_holds_only_its_own() {
+fn a_fork_from_an_unknown_turn_holds_only_its_own() {
     let mut graph = three_generations();
     graph.sessions.push(session(4, Some((1, 9)), &[7]));
     graph.sessions.push(session(5, Some((9, 1)), &[8]));

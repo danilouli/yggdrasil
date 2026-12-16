@@ -1,0 +1,18 @@
+properties:
+  - id: accepted_turns_have_a_known_session_and_a_fresh_id
+    why: every turn is found through its session and its id; a turn with an id its session
+      already holds, or for no session, would make lookups ambiguous or leave it with no node
+    holds: on a graph of one session holding one turn, append_turn accepts a turn exactly
+      when the target is that session and its id differs from the held turn's, and only an
+      accepted turn is added
+    inputs: any_graph_session_and_turn
+    checked_by:
+      proof.rs: one fixed session, every held turn id, appended turn id and target session id
+  - id: adds_exactly_the_turn_or_nothing
+    why: callers rely on a refused turn leaving no trace, and an accepted one adding only itself
+    holds: on any graph, consistent or not, append_turn either appends exactly that turn to the
+      end of that session and changes nothing else, or refuses and leaves the graph as it was
+    inputs: any_graph_session_and_turn
+    checked_by:
+      property_test.rs: sampled graphs of up to 4 sessions of up to 3 turns each and 3 merges,
+        over ids 0..6

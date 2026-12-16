@@ -95,8 +95,8 @@ may have both, never just one):
 ```yaml
 scenarios:
   - id: a_fork_continues_from_its_fork_point     # = the name of its #[test] fn
-    title: a forked session continues from the prompt it forked at
-    then: The fork's transcript holds its parent's prompts up to the fork point, then its own.
+    title: a forked session continues from the turn it forked at
+    then: The fork's transcript holds its parent's turns up to the fork point, then its own.
 ```
 
 `int_test.rs` holds exactly one `#[test] fn <id>` per scenario, and no other test. It goes through
@@ -125,7 +125,7 @@ Each listed file holds exactly one harness per property (`#[test] fn <id>` or `#
 <id>`) and the `inputs` fn; no harness goes undeclared. Properties are optional: whether one is worth
 writing is a judgment, guided by [.agents/memory/testing.md](.agents/memory/testing.md).
 
-Names are `snake_case`. Import a domain through its `mod.rs` re-exports (`ygg_domain::graph::Prompt`).
+Names are `snake_case`. Import a domain through its `mod.rs` re-exports (`ygg_domain::graph::Turn`).
 Every Rust file stays under the line limit in [.bloup/limits.ts](.bloup/limits.ts); function size and
 complexity ceilings are in [clippy.toml](clippy.toml).
 

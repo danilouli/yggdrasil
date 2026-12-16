@@ -1,14 +1,14 @@
 use proptest::prelude::*;
-use ygg_domain::graph::{Graph, Merge, Prompt, PromptId, PromptRef, Session, SessionId};
+use ygg_domain::graph::{Graph, Merge, Session, SessionId, Turn, TurnId, TurnRef};
 use ygg_testkit::graph::{GraphStep, any_graph, any_graph_steps};
 
-use super::{add_session, append_prompt, transcript, unseen_prompts};
+use super::{add_session, append_turn, transcript, unseen_turns};
 
 /// Applies one step with the functions under test; a refused step leaves the graph as it was.
 fn apply(graph: &mut Graph, step: GraphStep) {
     let _refused = match step {
         GraphStep::AddSession(session) => add_session(graph, session),
-        GraphStep::AppendPrompt(session, prompt) => append_prompt(graph, session, prompt),
+        GraphStep::AppendTurn(session, turn) => append_turn(graph, session, turn),
     };
 }
 
@@ -26,21 +26,21 @@ fn all_distinct(ids: &[u64]) -> bool {
         .all(|(index, id)| !ids[..index].contains(id))
 }
 
-fn holds(graph: &Graph, point: PromptRef) -> bool {
+fn holds(graph: &Graph, point: TurnRef) -> bool {
     let session = graph
         .sessions
         .iter()
         .find(|known| known.id == point.session);
-    session.is_some_and(|known| known.prompts.iter().any(|prompt| prompt.id == point.prompt))
+    session.is_some_and(|known| known.turns.iter().any(|turn| turn.id == point.turn))
 }
 
-/// The session's own prompts, as references, in order.
-fn own(session: &Session) -> Vec<PromptRef> {
-    let prompts = session.prompts.iter();
-    prompts
-        .map(|prompt| PromptRef {
+/// The session's own turns, as references, in order.
+fn own(session: &Session) -> Vec<TurnRef> {
+    let turns = session.turns.iter();
+    turns
+        .map(|turn| TurnRef {
             session: session.id,
-            prompt: prompt.id,
+            turn: turn.id,
         })
         .collect()
 }
@@ -71,32 +71,32 @@ fn known_pairs(graph: &Graph) -> Vec<(SessionId, SessionId)> {
 }
 
 /// Whether `part` is `whole` with some items left out, the rest in the same order.
-fn is_subsequence(part: &[PromptRef], whole: &[PromptRef]) -> bool {
+fn is_subsequence(part: &[TurnRef], whole: &[TurnRef]) -> bool {
     let mut rest = whole.iter();
     part.iter().all(|item| rest.any(|held| held == item))
 }
 
-/// Records the merge of everything `from` knows into `into`, as a fresh prompt of `into`.
+/// Records the merge of everything `from` knows into `into`, as a fresh turn of `into`.
 fn merge_all(graph: &mut Graph, from: SessionId, into: SessionId) {
     let Some(&up_to) = transcript(graph, from, None).last() else {
         return;
     };
-    let injected = PromptId(100 + graph.merges.len() as u64);
-    let prompt = Prompt {
+    let injected = TurnId(100 + graph.merges.len() as u64);
+    let turn = Turn {
         id: injected,
         text: String::new(),
     };
-    append_prompt(graph, into, prompt).unwrap();
-    let into = PromptRef {
+    append_turn(graph, into, turn).unwrap();
+    let into = TurnRef {
         session: into,
-        prompt: injected,
+        turn: injected,
     };
     graph.merges.push(Merge { from: up_to, into });
 }
 
 proptest! {
     #[test]
-    fn every_fork_point_is_a_known_prompt(steps in any_graph_steps()) {
+    fn every_fork_point_is_a_known_turn(steps in any_graph_steps()) {
         let mut graph = Graph::default();
         for step in steps {
             apply(&mut graph, step);
@@ -111,8 +111,8 @@ proptest! {
         let sessions: Vec<u64> = graph.sessions.iter().map(|session| session.id.0).collect();
         prop_assert!(all_distinct(&sessions));
         for session in &graph.sessions {
-            let prompts: Vec<u64> = session.prompts.iter().map(|prompt| prompt.id.0).collect();
-            prop_assert!(all_distinct(&prompts));
+            let turns: Vec<u64> = session.turns.iter().map(|turn| turn.id.0).collect();
+            prop_assert!(all_distinct(&turns));
         }
     }
 
@@ -132,11 +132,11 @@ proptest! {
     }
 
     #[test]
-    fn a_fork_merged_into_its_parent_brings_only_its_own_prompts(steps in any_graph_steps()) {
+    fn a_fork_merged_into_its_parent_brings_only_its_own_turns(steps in any_graph_steps()) {
         let graph = build(steps);
         for fork in &graph.sessions {
             let Some(point) = fork.forked_from else { continue };
-            prop_assert_eq!(unseen_prompts(&graph, fork.id, point.session), Ok(own(fork)));
+            prop_assert_eq!(unseen_turns(&graph, fork.id, point.session), Ok(own(fork)));
         }
     }
 
@@ -151,33 +151,33 @@ proptest! {
         }
         let (from, into) = (ids[from % ids.len()], ids[into % ids.len()]);
         merge_all(&mut graph, from, into);
-        prop_assert_eq!(unseen_prompts(&graph, from, into), Ok(Vec::new()));
+        prop_assert_eq!(unseen_turns(&graph, from, into), Ok(Vec::new()));
     }
 
     #[test]
-    fn unseen_prompts_follow_the_source_transcript(graph in any_graph()) {
+    fn unseen_turns_follow_the_source_transcript(graph in any_graph()) {
         for (from, into) in known_pairs(&graph) {
-            let unseen = unseen_prompts(&graph, from, into).unwrap();
+            let unseen = unseen_turns(&graph, from, into).unwrap();
             prop_assert!(is_subsequence(&unseen, &transcript(&graph, from, None)));
         }
     }
 
     #[test]
-    fn unseen_prompts_are_not_in_the_target_transcript(graph in any_graph()) {
+    fn unseen_turns_are_not_in_the_target_transcript(graph in any_graph()) {
         for (from, into) in known_pairs(&graph) {
             let target = transcript(&graph, into, None);
-            let unseen = unseen_prompts(&graph, from, into).unwrap();
-            prop_assert!(unseen.iter().all(|prompt| !target.contains(prompt)));
+            let unseen = unseen_turns(&graph, from, into).unwrap();
+            prop_assert!(unseen.iter().all(|turn| !target.contains(turn)));
         }
     }
 
     #[test]
-    fn a_merge_never_adds_unseen_prompts((steps, picks) in any_graph_steps_and_three_picks()) {
+    fn a_merge_never_adds_unseen_turns((steps, picks) in any_graph_steps_and_three_picks()) {
         let mut graph = build(steps);
         let Some([from, into, merged]) = pick(&graph, picks) else { return Ok(()) };
-        let before = unseen_prompts(&graph, from, into).unwrap();
+        let before = unseen_turns(&graph, from, into).unwrap();
         merge_all(&mut graph, merged, into);
-        let after = unseen_prompts(&graph, from, into).unwrap();
+        let after = unseen_turns(&graph, from, into).unwrap();
         prop_assert!(is_subsequence(&after, &before));
     }
 
@@ -189,6 +189,6 @@ proptest! {
         let Some([first, middle, last]) = pick(&graph, picks) else { return Ok(()) };
         merge_all(&mut graph, first, middle);
         merge_all(&mut graph, middle, last);
-        prop_assert_eq!(unseen_prompts(&graph, first, last), Ok(Vec::new()));
+        prop_assert_eq!(unseen_turns(&graph, first, last), Ok(Vec::new()));
     }
 }

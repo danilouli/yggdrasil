@@ -50,12 +50,12 @@ Relations that often hold, as a checklist to think through:
 
 | Relation | Shape | Here |
 | --- | --- | --- |
-| Invariant | the output always satisfies P | in a graph built by `add_session` and `append_prompt`, every fork point is a prompt it holds (domain) |
+| Invariant | the output always satisfies P | in a graph built by `add_session` and `append_turn`, every fork point is a turn it holds (domain) |
 | Idempotence | f(f(x)) = f(x) | pushing twice = pushing once |
 | Round trip | decode(encode(x)) = x | store `save` then `load` gives the graph back (one atom owns both) |
 | Order independence | f(a then b) = f(b then a) | independent sessions added in either order |
 | Refusal leaves no trace | f fails ⇒ state unchanged | a refused `add_session` leaves the graph as it was |
-| Counting | \|f(x)\| = \|x\| + k | appending a prompt adds exactly one prompt |
+| Counting | \|f(x)\| = \|x\| + k | appending a turn adds exactly one turn |
 | Monotonicity | bigger input ⇒ no smaller output | adding a session never removes a rendered line |
 
 ### Where a property lives
@@ -88,9 +88,9 @@ together.
   (`ygg_testkit::graph::any_graph_steps`) and apply them in the property with the functions under
   test: a bug in `add_session` must not shape the inputs meant to find it.
 - Draw ids from a small range (`ID_RANGE`), so values collide: duplicates, existing sessions, forks
-  from existing prompts. Wide random ids almost never meet, and the interesting paths never run.
+  from existing turns. Wide random ids almost never meet, and the interesting paths never run.
 - **Aim references** that name something by two ids or more (a fork point is a session *and* a
-  prompt): random ids almost never meet twice. `any_graph_steps` points most forks at a prompt an
+  turn): random ids almost never meet twice. `any_graph_steps` points most forks at a turn an
   earlier step sent, and most appends at a session an earlier step opened; before it did, 6 graphs
   in 1000 held a fork, and the fork properties passed on almost nothing. Measure how often your
   inputs reach the case a property is about.
@@ -100,7 +100,7 @@ together.
   generator only one atom uses stays in its `property_test.rs`; one a second atom needs moves to
   the testkit, as an atom with its unit test. The testkit holds proptest strategies only: a proof
   builds its inputs from `kani::any()` in its own `proof.rs`.
-- Keep sizes small (a few sessions, a few prompts). Bugs show up at small sizes, and shrinking
+- Keep sizes small (a few sessions, a few turns). Bugs show up at small sizes, and shrinking
   finds the smallest failing case for you.
 
 ### Does the property catch anything?

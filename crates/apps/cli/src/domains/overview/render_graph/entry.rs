@@ -1,7 +1,7 @@
-use ygg_domain::graph::{Graph, Merge, PromptRef, Session};
+use ygg_domain::graph::{Graph, Merge, Session, TurnRef};
 
-fn named(point: PromptRef) -> String {
-    format!("session {} #{}", point.session.0, point.prompt.0)
+fn named(point: TurnRef) -> String {
+    format!("session {} #{}", point.session.0, point.turn.0)
 }
 
 fn session_line(session: &Session) -> String {
@@ -16,13 +16,13 @@ fn merge_line(merge: &Merge) -> String {
     format!("  {} => {}", named(merge.from), named(merge.into))
 }
 
-/// Renders `graph` as text: each session with its prompts, then the merges, if any.
+/// Renders `graph` as text: each session with its turns, then the merges, if any.
 pub fn render_graph(graph: &Graph) -> String {
     let mut lines = Vec::new();
     for session in &graph.sessions {
         lines.push(session_line(session));
-        let prompts = session.prompts.iter();
-        lines.extend(prompts.map(|p| format!("  #{} {}", p.id.0, p.text)));
+        let turns = session.turns.iter();
+        lines.extend(turns.map(|p| format!("  #{} {}", p.id.0, p.text)));
     }
     if !graph.merges.is_empty() {
         lines.push("merges".to_owned());

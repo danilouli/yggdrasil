@@ -69,7 +69,7 @@ Wire it in `mod.rs` with `#[cfg(test)] mod property_test;`, and add `proptest` t
 `[dev-dependencies]` (`proptest.workspace = true`, plus `ygg-testkit.workspace = true` to reuse its
 generators).
 
-Look in `ygg-testkit` (`crates/tools/testkit`) first: `any_session`, `any_prompt`, `any_graph` (any
+Look in `ygg-testkit` (`crates/tools/testkit`) first: `any_session`, `any_turn`, `any_graph` (any
 graph, consistent or not), `any_graph_steps` (steps to apply with the code under test, for
 consistent graphs). An `inputs` fn imported from it counts:
 `use ygg_testkit::graph::any_graph;`. Never build inputs with the code under test. Use `prop_assert!`/`prop_assert_eq!`, not
@@ -100,7 +100,7 @@ Wire it with `#[cfg(kani)] mod proof;`. Every proof declares `#[kani::unwind(n)]
 the practices): symbolic only where it matters, one-pass assertions.
 
 A domain's `property_test.rs` or `proof.rs` imports through the domain's re-exports (`use
-super::{add_session, append_prompt};`), as `int_test.rs` does, never from an atom's `entry`.
+super::{add_session, append_turn};`), as `int_test.rs` does, never from an atom's `entry`.
 
 ## 5. Verify
 

@@ -1,26 +1,26 @@
 use ygg_domain::graph::{
-    AgentId, Graph, Merge, ProjectId, Prompt, PromptId, PromptRef, Session, SessionId,
+    AgentId, Graph, Merge, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
 };
 
 use super::entry::render_graph;
 
-fn at(session: u64, prompt: u64) -> PromptRef {
-    PromptRef {
+fn at(session: u64, turn: u64) -> TurnRef {
+    TurnRef {
         session: SessionId(session),
-        prompt: PromptId(prompt),
+        turn: TurnId(turn),
     }
 }
 
-fn session(id: u64, forked_from: Option<PromptRef>, prompts: &[(u64, &str)]) -> Session {
+fn session(id: u64, forked_from: Option<TurnRef>, turns: &[(u64, &str)]) -> Session {
     Session {
         id: SessionId(id),
         agent: AgentId(id),
         project: ProjectId(1),
         forked_from,
-        prompts: prompts
+        turns: turns
             .iter()
-            .map(|&(id, text)| Prompt {
-                id: PromptId(id),
+            .map(|&(id, text)| Turn {
+                id: TurnId(id),
                 text: text.to_owned(),
             })
             .collect(),
@@ -38,7 +38,7 @@ fn fork_graph() -> Graph {
 }
 
 #[test]
-fn renders_sessions_with_their_prompts_and_fork_points() {
+fn renders_sessions_with_their_turns_and_fork_points() {
     let expected = "session 1 (agent 1)\n  #1 hi\n  #2 go\n\
                     session 2 (agent 2, forked from session 1 #1)\n  #1 fork\n";
     assert_eq!(render_graph(&fork_graph()), expected);
@@ -47,8 +47,8 @@ fn renders_sessions_with_their_prompts_and_fork_points() {
 #[test]
 fn renders_merges_after_the_sessions() {
     let mut graph = fork_graph();
-    graph.sessions[0].prompts.push(Prompt {
-        id: PromptId(3),
+    graph.sessions[0].turns.push(Turn {
+        id: TurnId(3),
         text: "merged".to_owned(),
     });
     graph.merges.push(Merge {

@@ -1,9 +1,9 @@
-use super::PromptRef;
+use super::TurnRef;
 
 /// Context merged from one session into another: the part of the transcript up to `from` that the
-/// target did not know, injected into the target session as its prompt `into`.
+/// target did not know, injected into the target session as its turn `into`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Merge {
-    pub from: PromptRef,
-    pub into: PromptRef,
+    pub from: TurnRef,
+    pub into: TurnRef,
 }

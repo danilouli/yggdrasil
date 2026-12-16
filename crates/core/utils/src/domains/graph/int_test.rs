@@ -1,32 +1,32 @@
 use ygg_domain::graph::{
-    AgentId, Graph, GraphError, Merge, ProjectId, Prompt, PromptId, PromptRef, Session, SessionId,
+    AgentId, Graph, GraphError, Merge, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
 };
 
-use super::{add_session, append_prompt, transcript, unseen_prompts};
+use super::{add_session, append_turn, transcript, unseen_turns};
 
-fn at(session: u64, prompt: u64) -> PromptRef {
-    PromptRef {
+fn at(session: u64, turn: u64) -> TurnRef {
+    TurnRef {
         session: SessionId(session),
-        prompt: PromptId(prompt),
+        turn: TurnId(turn),
     }
 }
 
-fn session(id: u64, forked_from: Option<PromptRef>) -> Session {
+fn session(id: u64, forked_from: Option<TurnRef>) -> Session {
     Session {
         id: SessionId(id),
         agent: AgentId(id),
         project: ProjectId(1),
         forked_from,
-        prompts: Vec::new(),
+        turns: Vec::new(),
     }
 }
 
-fn send(graph: &mut Graph, session: u64, prompt: u64) {
-    let prompt = Prompt {
-        id: PromptId(prompt),
-        text: format!("prompt {prompt}"),
+fn send(graph: &mut Graph, session: u64, turn: u64) {
+    let turn = Turn {
+        id: TurnId(turn),
+        text: format!("turn {turn}"),
     };
-    append_prompt(graph, SessionId(session), prompt).unwrap();
+    append_turn(graph, SessionId(session), turn).unwrap();
 }
 
 /// Main session 1 sends 1 and 2, session 2 forks at 1's 1 and sends its own 1 and 2.
@@ -49,12 +49,12 @@ fn a_fork_continues_from_its_fork_point() {
 }
 
 #[test]
-fn a_fork_of_an_unknown_prompt_is_refused() {
+fn a_fork_of_an_unknown_turn_is_refused() {
     let mut graph = Graph::default();
     add_session(&mut graph, session(1, None)).unwrap();
     let before = graph.clone();
     let result = add_session(&mut graph, session(2, Some(at(1, 9))));
-    assert_eq!(result, Err(GraphError::UnknownPrompt(at(1, 9))));
+    assert_eq!(result, Err(GraphError::UnknownTurn(at(1, 9))));
     assert_eq!(graph, before);
 }
 
@@ -63,7 +63,7 @@ fn merging_a_fork_back_twice_injects_only_what_is_new() {
     let (fork, main) = (SessionId(2), SessionId(1));
     let mut graph = main_and_fork();
     assert_eq!(
-        unseen_prompts(&graph, fork, main),
+        unseen_turns(&graph, fork, main),
         Ok(vec![at(2, 1), at(2, 2)])
     );
     send(&mut graph, 1, 3);
@@ -72,5 +72,5 @@ fn merging_a_fork_back_twice_injects_only_what_is_new() {
         into: at(1, 3),
     });
     send(&mut graph, 2, 3);
-    assert_eq!(unseen_prompts(&graph, fork, main), Ok(vec![at(2, 3)]));
+    assert_eq!(unseen_turns(&graph, fork, main), Ok(vec![at(2, 3)]));
 }

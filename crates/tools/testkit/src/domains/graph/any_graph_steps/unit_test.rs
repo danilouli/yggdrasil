@@ -1,4 +1,4 @@
-use ygg_domain::graph::PromptRef;
+use ygg_domain::graph::TurnRef;
 
 use crate::domains::graph::{GraphStep, sample};
 
@@ -12,20 +12,20 @@ fn gives_up_to_twelve_steps_of_both_kinds() {
     let sessions = steps
         .iter()
         .filter(|step| matches!(step, GraphStep::AddSession(_)));
-    let prompts = steps
+    let turns = steps
         .iter()
-        .filter(|step| matches!(step, GraphStep::AppendPrompt(..)));
-    assert!(sessions.count() > 0 && prompts.count() > 0);
+        .filter(|step| matches!(step, GraphStep::AppendTurn(..)));
+    assert!(sessions.count() > 0 && turns.count() > 0);
 }
 
-/// Whether some fork in `steps` names a prompt an earlier step sent.
-fn forks_from_a_sent_prompt(steps: &[GraphStep]) -> bool {
-    let mut sent: Vec<PromptRef> = Vec::new();
+/// Whether some fork in `steps` names a turn an earlier step sent.
+fn forks_from_a_sent_turn(steps: &[GraphStep]) -> bool {
+    let mut sent: Vec<TurnRef> = Vec::new();
     for step in steps {
         match step {
-            GraphStep::AppendPrompt(session, prompt) => sent.push(PromptRef {
+            GraphStep::AppendTurn(session, turn) => sent.push(TurnRef {
                 session: *session,
-                prompt: prompt.id,
+                turn: turn.id,
             }),
             GraphStep::AddSession(session) => {
                 if session
@@ -41,8 +41,8 @@ fn forks_from_a_sent_prompt(steps: &[GraphStep]) -> bool {
 }
 
 #[test]
-fn often_forks_from_a_prompt_an_earlier_step_sent() {
+fn often_forks_from_a_turn_an_earlier_step_sent() {
     let runs = sample(&any_graph_steps(), 200);
-    let aimed = runs.iter().filter(|steps| forks_from_a_sent_prompt(steps));
+    let aimed = runs.iter().filter(|steps| forks_from_a_sent_turn(steps));
     assert!(aimed.count() >= 50);
 }
