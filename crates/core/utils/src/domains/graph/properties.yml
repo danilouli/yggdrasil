@@ -43,3 +43,40 @@ properties:
     checked_by:
       property_test.rs: sampled sequences of up to 12 steps over ids 0..6, then one merge between
         two sampled sessions of the graph
+  - id: unseen_prompts_follow_the_source_transcript
+    why: a merge injects part of the merged session's history, in the order it happened; a prompt
+      from elsewhere, or out of order, would corrupt the target's context
+    holds: on any graph, consistent or not, for every two sessions, the unseen prompts are the
+      source's transcript with some prompts left out, the rest in the same order
+    inputs: any_graph
+    checked_by:
+      property_test.rs: sampled graphs of up to 4 sessions of up to 3 prompts each and 3 merges,
+        over ids 0..6, every ordered pair of their sessions
+  - id: unseen_prompts_are_not_in_the_target_transcript
+    why: the target's harness already holds its own transcript; injecting any of it again would
+      duplicate it in its context
+    holds: on any graph, consistent or not, for every two sessions, no unseen prompt is in the
+      target's transcript
+    inputs: any_graph
+    checked_by:
+      property_test.rs: sampled graphs of up to 4 sessions of up to 3 prompts each and 3 merges,
+        over ids 0..6, every ordered pair of their sessions
+  - id: a_merge_never_adds_unseen_prompts
+    why: a merge only adds to what the target knows; if it made more prompts unseen, merging would
+      inject history twice
+    holds: on a graph built by any sequence of add_session and append_prompt calls, after recording
+      the merge of any session into a target, the target's unseen prompts from any session are
+      the ones before the merge with some left out, in the same order
+    inputs: any_graph_steps_and_three_picks
+    checked_by:
+      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, then one merge between
+        sampled sessions
+  - id: a_merge_passes_on_what_earlier_merges_brought
+    why: merged context travels on; once B holds what C knew and A holds what B knew, merging C
+      into A must inject nothing (the case random merges almost never chain)
+    holds: on a graph built by any sequence of add_session and append_prompt calls, after merging
+      all of C into B and then all of B into A, C has no unseen prompt left for A
+    inputs: any_graph_steps_and_three_picks
+    checked_by:
+      property_test.rs: sampled sequences of up to 12 steps over ids 0..6, then two chained merges
+        between sampled sessions

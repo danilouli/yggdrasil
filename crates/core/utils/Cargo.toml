@@ -7,7 +7,6 @@ publish.workspace = true
 
 [dependencies]
 ygg-domain.workspace = true
-ygg-extensions.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true

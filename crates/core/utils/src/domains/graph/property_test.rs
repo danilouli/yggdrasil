@@ -1,6 +1,6 @@
 use proptest::prelude::*;
 use ygg_domain::graph::{Graph, Merge, Prompt, PromptId, PromptRef, Session, SessionId};
-use ygg_testkit::graph::{GraphStep, any_graph_steps};
+use ygg_testkit::graph::{GraphStep, any_graph, any_graph_steps};
 
 use super::{add_session, append_prompt, transcript, unseen_prompts};
 
@@ -48,6 +48,32 @@ fn own(session: &Session) -> Vec<PromptRef> {
 /// Steps building a graph, and two picks among its sessions (taken modulo their number).
 fn any_graph_steps_and_two_picks() -> impl Strategy<Value = (Vec<GraphStep>, usize, usize)> {
     (any_graph_steps(), 0..4_usize, 0..4_usize)
+}
+
+/// Steps building a graph, and three picks among its sessions (taken modulo their number).
+fn any_graph_steps_and_three_picks() -> impl Strategy<Value = (Vec<GraphStep>, [usize; 3])> {
+    (any_graph_steps(), [0..4_usize, 0..4_usize, 0..4_usize])
+}
+
+/// The sessions `picks` name, taken modulo their number; none in an empty graph.
+fn pick(graph: &Graph, picks: [usize; 3]) -> Option<[SessionId; 3]> {
+    let ids: Vec<SessionId> = graph.sessions.iter().map(|session| session.id).collect();
+    (!ids.is_empty()).then(|| picks.map(|index| ids[index % ids.len()]))
+}
+
+/// Every ordered pair of the graph's sessions, a session with itself included.
+fn known_pairs(graph: &Graph) -> Vec<(SessionId, SessionId)> {
+    let ids: Vec<SessionId> = graph.sessions.iter().map(|session| session.id).collect();
+    let pairs = ids
+        .iter()
+        .flat_map(|&from| ids.iter().map(move |&into| (from, into)));
+    pairs.collect()
+}
+
+/// Whether `part` is `whole` with some items left out, the rest in the same order.
+fn is_subsequence(part: &[PromptRef], whole: &[PromptRef]) -> bool {
+    let mut rest = whole.iter();
+    part.iter().all(|item| rest.any(|held| held == item))
 }
 
 /// Records the merge of everything `from` knows into `into`, as a fresh prompt of `into`.
@@ -126,5 +152,43 @@ proptest! {
         let (from, into) = (ids[from % ids.len()], ids[into % ids.len()]);
         merge_all(&mut graph, from, into);
         prop_assert_eq!(unseen_prompts(&graph, from, into), Ok(Vec::new()));
+    }
+
+    #[test]
+    fn unseen_prompts_follow_the_source_transcript(graph in any_graph()) {
+        for (from, into) in known_pairs(&graph) {
+            let unseen = unseen_prompts(&graph, from, into).unwrap();
+            prop_assert!(is_subsequence(&unseen, &transcript(&graph, from, None)));
+        }
+    }
+
+    #[test]
+    fn unseen_prompts_are_not_in_the_target_transcript(graph in any_graph()) {
+        for (from, into) in known_pairs(&graph) {
+            let target = transcript(&graph, into, None);
+            let unseen = unseen_prompts(&graph, from, into).unwrap();
+            prop_assert!(unseen.iter().all(|prompt| !target.contains(prompt)));
+        }
+    }
+
+    #[test]
+    fn a_merge_never_adds_unseen_prompts((steps, picks) in any_graph_steps_and_three_picks()) {
+        let mut graph = build(steps);
+        let Some([from, into, merged]) = pick(&graph, picks) else { return Ok(()) };
+        let before = unseen_prompts(&graph, from, into).unwrap();
+        merge_all(&mut graph, merged, into);
+        let after = unseen_prompts(&graph, from, into).unwrap();
+        prop_assert!(is_subsequence(&after, &before));
+    }
+
+    #[test]
+    fn a_merge_passes_on_what_earlier_merges_brought(
+        (steps, picks) in any_graph_steps_and_three_picks(),
+    ) {
+        let mut graph = build(steps);
+        let Some([first, middle, last]) = pick(&graph, picks) else { return Ok(()) };
+        merge_all(&mut graph, first, middle);
+        merge_all(&mut graph, middle, last);
+        prop_assert_eq!(unseen_prompts(&graph, first, last), Ok(Vec::new()));
     }
 }

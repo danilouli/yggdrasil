@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 592cef347d8b13b59d4164611e01f2c168ca4c748bff0a3ca4328f89d1460fcf # shrinks to graph = Graph { sessions: [Session { id: SessionId(0), agent: AgentId(0), project: ProjectId(0), forked_from: None, prompts: [Prompt { id: PromptId(0), text: "" }] }], merges: [] }

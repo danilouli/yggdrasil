@@ -1,22 +1,31 @@
-use ygg_domain::graph::{Graph, GraphError, Merge, PromptRef, SessionId};
-use ygg_extensions::collections::push_unique;
+use std::collections::{HashMap, HashSet};
+
+use ygg_domain::graph::{Graph, GraphError, PromptRef, SessionId};
 
 use crate::domains::graph::transcript;
 
+/// For each prompt a merge was injected as, where the merged transcripts stop: built once, so a
+/// newly known prompt finds the merges it opens without scanning them all.
+fn merges_by_target(graph: &Graph) -> HashMap<PromptRef, Vec<PromptRef>> {
+    let mut by_target: HashMap<PromptRef, Vec<PromptRef>> = HashMap::new();
+    for merge in &graph.merges {
+        by_target.entry(merge.into).or_default().push(merge.from);
+    }
+    by_target
+}
+
 /// Every prompt `session` knows: its transcript, and for each merge injected into what it knows,
 /// what the merged session knew up to that merge.
-fn known_prompts(graph: &Graph, session: SessionId) -> Vec<PromptRef> {
-    let mut known = transcript(graph, session, None);
-    let mut followed: Vec<Merge> = Vec::new();
-    let next = |known: &[PromptRef], followed: &[Merge]| {
-        let mut merges = graph.merges.iter().copied();
-        merges.find(|merge| known.contains(&merge.into) && !followed.contains(merge))
-    };
-    while let Some(merge) = next(&known, &followed) {
-        followed.push(merge);
-        let (source, up_to) = (merge.from.session, merge.from.prompt);
-        for prompt in transcript(graph, source, Some(up_to)) {
-            push_unique(&mut known, prompt);
+fn known_prompts(graph: &Graph, session: SessionId) -> HashSet<PromptRef> {
+    let by_target = merges_by_target(graph);
+    let mut known = HashSet::new();
+    let mut pending = transcript(graph, session, None);
+    while let Some(prompt) = pending.pop() {
+        if !known.insert(prompt) {
+            continue;
+        }
+        for source in by_target.get(&prompt).into_iter().flatten() {
+            pending.extend(transcript(graph, source.session, Some(source.prompt)));
         }
     }
     known
