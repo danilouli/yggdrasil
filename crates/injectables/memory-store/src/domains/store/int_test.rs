@@ -1,4 +1,4 @@
-use ygg_domain::graph::{AgentId, Graph, GraphStore, ProjectId, Session, SessionId};
+use ygg_domain::graph::{Graph, GraphStore, Harness, Mount, ProjectId, Session, SessionId};
 
 use super::MemoryGraphStore;
 
@@ -6,7 +6,8 @@ fn graph_of(sessions: u64) -> Graph {
     let mut graph = Graph::default();
     graph.sessions.extend((1..=sessions).map(|id| Session {
         id: SessionId(id),
-        agent: AgentId(1),
+        harness: Harness::ClaudeCode,
+        mount: Mount::Mounted,
         project: ProjectId(1),
         forked_from: None,
         turns: Vec::new(),

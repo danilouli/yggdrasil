@@ -1,5 +1,6 @@
 use ygg_domain::graph::{
-    AgentId, Graph, GraphError, GraphStore, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+    Graph, GraphError, GraphStore, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId,
+    TurnRef,
 };
 
 use super::{open_session, record_turn};
@@ -19,7 +20,8 @@ impl GraphStore for FakeStore {
 fn session(id: u64, forked_from: Option<TurnRef>) -> Session {
     Session {
         id: SessionId(id),
-        agent: AgentId(1),
+        harness: Harness::ClaudeCode,
+        mount: Mount::Mounted,
         project: ProjectId(1),
         forked_from,
         turns: Vec::new(),
@@ -29,7 +31,9 @@ fn session(id: u64, forked_from: Option<TurnRef>) -> Session {
 fn turn(id: u64) -> Turn {
     Turn {
         id: TurnId(id),
-        text: String::new(),
+        prompt: String::new(),
+        reply: String::new(),
+        commit: None,
     }
 }
 

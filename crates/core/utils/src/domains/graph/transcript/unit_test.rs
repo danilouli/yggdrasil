@@ -1,4 +1,6 @@
-use ygg_domain::graph::{AgentId, Graph, ProjectId, Session, SessionId, Turn, TurnId, TurnRef};
+use ygg_domain::graph::{
+    Graph, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+};
 
 use super::entry::transcript;
 
@@ -12,14 +14,17 @@ fn at(session: u64, turn: u64) -> TurnRef {
 fn session(id: u64, forked_from: Option<(u64, u64)>, turns: &[u64]) -> Session {
     Session {
         id: SessionId(id),
-        agent: AgentId(1),
+        harness: Harness::ClaudeCode,
+        mount: Mount::Mounted,
         project: ProjectId(1),
         forked_from: forked_from.map(|(session, turn)| at(session, turn)),
         turns: turns
             .iter()
             .map(|&id| Turn {
                 id: TurnId(id),
-                text: String::new(),
+                prompt: String::new(),
+                reply: String::new(),
+                commit: None,
             })
             .collect(),
     }

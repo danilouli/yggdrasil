@@ -84,7 +84,9 @@ fn merge_all(graph: &mut Graph, from: SessionId, into: SessionId) {
     let injected = TurnId(100 + graph.merges.len() as u64);
     let turn = Turn {
         id: injected,
-        text: String::new(),
+        prompt: String::new(),
+        reply: String::new(),
+        commit: None,
     };
     append_turn(graph, into, turn).unwrap();
     let into = TurnRef {

@@ -1,5 +1,5 @@
 use ygg_domain::graph::{
-    AgentId, Graph, GraphError, GraphStore, ProjectId, Session, SessionId, Turn, TurnId,
+    Graph, GraphError, GraphStore, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId,
 };
 
 use super::entry::record_turn;
@@ -19,7 +19,9 @@ impl GraphStore for FakeStore {
 fn turn(id: u64) -> Turn {
     Turn {
         id: TurnId(id),
-        text: String::new(),
+        prompt: String::new(),
+        reply: String::new(),
+        commit: None,
     }
 }
 
@@ -28,7 +30,8 @@ fn saves_the_recorded_turn() {
     let mut store = FakeStore::default();
     store.0.sessions.push(Session {
         id: SessionId(1),
-        agent: AgentId(1),
+        harness: Harness::ClaudeCode,
+        mount: Mount::Mounted,
         project: ProjectId(1),
         forked_from: None,
         turns: Vec::new(),

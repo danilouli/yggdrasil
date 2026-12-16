@@ -3,7 +3,9 @@
 Yggdrasil keeps the trace of every agent session, of every harness and project, in one graph:
 sessions are its nodes, linked by forks and merges, and a session is mounted into a harness (Claude
 Code, Cursor…) to run. The model and its principles are in [DESIGN.md](DESIGN.md); this file is how
-the code is laid out.
+the code is laid out. In code, the model is `ygg-domain`'s `graph` domain: a `Session` names its
+`harness` and `mount` state and holds its `turns` (its trace), a `TurnRef` names a turn in the graph,
+a `Merge` links two turns.
 
 The architecture follows [Bloup](../Bloup)'s atomic layout, loosened for a start: clean separation of
 concerns, small atomic files, a one-way dependency direction. The rules are checked, not just written:

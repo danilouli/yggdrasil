@@ -1,4 +1,4 @@
 scenarios:
   - id: the_demo_renders_its_fork
-    title: the demo workspace renders with its fork
-    then: The text names session 2, by agent 2, as a fork of session 1's turn 2.
+    title: the demo workspace renders with its fork into Cursor
+    then: The text names session 2 as a Cursor session forked from session 1's turn 2.

@@ -1,5 +1,5 @@
 use ygg_domain::graph::{
-    AgentId, Graph, GraphError, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+    Graph, GraphError, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
 };
 
 use super::entry::append_turn;
@@ -7,7 +7,8 @@ use super::entry::append_turn;
 fn session(id: u64) -> Session {
     Session {
         id: SessionId(id),
-        agent: AgentId(1),
+        harness: Harness::ClaudeCode,
+        mount: Mount::Mounted,
         project: ProjectId(1),
         forked_from: None,
         turns: Vec::new(),
@@ -17,7 +18,9 @@ fn session(id: u64) -> Session {
 fn turn(id: u64) -> Turn {
     Turn {
         id: TurnId(id),
-        text: format!("turn {id}"),
+        prompt: format!("turn {id}"),
+        reply: String::new(),
+        commit: None,
     }
 }
 

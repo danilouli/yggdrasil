@@ -78,5 +78,6 @@ harness's system prompt.
 ## Not built yet
 
 The graph, its forks and merges, and the history and merge computations exist, over turns kept in
-memory. Still to come: harness adapters, the reference to native transcripts, tool calls in turns,
+memory; each session names its harness and whether it is mounted, each turn its prompt, its reply as
+text and its commit. Still to come: harness adapters, the reference to native transcripts, tool calls in turns,
 compaction, deciding when a session is idle enough to unmount, persistent storage, the graph view.

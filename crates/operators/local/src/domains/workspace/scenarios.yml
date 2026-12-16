@@ -1,4 +1,5 @@
 scenarios:
-  - id: a_workspace_records_a_fork_by_another_agent
-    title: a second agent forks the first agent's session
-    then: The graph holds both agents' sessions, the second forked from the first's turn.
+  - id: a_claude_code_session_is_forked_into_cursor
+    title: a Cursor session forks a turn of a Claude Code session
+    then: The graph holds both sessions, each with its harness, the Cursor one forked from the
+      Claude Code session's turn.

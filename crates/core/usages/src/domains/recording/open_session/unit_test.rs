@@ -1,4 +1,6 @@
-use ygg_domain::graph::{AgentId, Graph, GraphError, GraphStore, ProjectId, Session, SessionId};
+use ygg_domain::graph::{
+    Graph, GraphError, GraphStore, Harness, Mount, ProjectId, Session, SessionId,
+};
 
 use super::entry::open_session;
 
@@ -17,7 +19,8 @@ impl GraphStore for FakeStore {
 fn session(id: u64) -> Session {
     Session {
         id: SessionId(id),
-        agent: AgentId(1),
+        harness: Harness::ClaudeCode,
+        mount: Mount::Mounted,
         project: ProjectId(1),
         forked_from: None,
         turns: Vec::new(),

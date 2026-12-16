@@ -16,7 +16,7 @@ fn stops_at_the_first_refused_step() {
     let steps = [DemoStep::Record {
         turn: 1,
         session: 9,
-        text: "orphan",
+        prompt: "orphan",
     }];
     let refused = seed_demo(&steps).err();
     assert_eq!(refused, Some(GraphError::UnknownSession(SessionId(9))));

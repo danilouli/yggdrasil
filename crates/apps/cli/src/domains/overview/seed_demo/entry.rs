@@ -1,6 +1,4 @@
-use ygg_domain::graph::{
-    AgentId, GraphError, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
-};
+use ygg_domain::graph::{GraphError, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef};
 use ygg_local::workspace::LocalWorkspace;
 
 use crate::domains::overview::DemoStep;
@@ -9,11 +7,12 @@ fn apply(workspace: &mut LocalWorkspace, step: DemoStep) -> Result<(), GraphErro
     match step {
         DemoStep::Open {
             session,
-            agent,
+            harness,
             forked_from,
         } => workspace.open_session(Session {
             id: SessionId(session),
-            agent: AgentId(agent),
+            harness,
+            mount: Mount::Mounted,
             project: ProjectId(1),
             forked_from: forked_from.map(|(session, turn)| TurnRef {
                 session: SessionId(session),
@@ -24,12 +23,14 @@ fn apply(workspace: &mut LocalWorkspace, step: DemoStep) -> Result<(), GraphErro
         DemoStep::Record {
             turn,
             session,
-            text,
+            prompt,
         } => workspace.record_turn(
             SessionId(session),
             Turn {
                 id: TurnId(turn),
-                text: text.to_owned(),
+                prompt: prompt.to_owned(),
+                reply: String::new(),
+                commit: None,
             },
         ),
     }

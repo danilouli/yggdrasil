@@ -1,28 +1,41 @@
-use ygg_domain::graph::{Graph, Merge, Session, TurnRef};
+use ygg_domain::graph::{Graph, Harness, Merge, Mount, Session, TurnRef};
 
 fn named(point: TurnRef) -> String {
     format!("session {} #{}", point.session.0, point.turn.0)
+}
+
+fn harness_name(harness: Harness) -> &'static str {
+    match harness {
+        Harness::ClaudeCode => "Claude Code",
+        Harness::Cursor => "Cursor",
+    }
 }
 
 fn session_line(session: &Session) -> String {
     let fork = session
         .forked_from
         .map_or_else(String::new, |from| format!(", forked from {}", named(from)));
-    let (id, agent) = (session.id.0, session.agent.0);
-    format!("session {id} (agent {agent}{fork})")
+    let unmounted = if session.mount == Mount::Unmounted {
+        ", unmounted"
+    } else {
+        ""
+    };
+    let harness = harness_name(session.harness);
+    format!("session {} ({harness}{fork}{unmounted})", session.id.0)
 }
 
 fn merge_line(merge: &Merge) -> String {
     format!("  {} => {}", named(merge.from), named(merge.into))
 }
 
-/// Renders `graph` as text: each session with its turns, then the merges, if any.
+/// Renders `graph` as text: each session with its harness and its turns' prompts, then the
+/// merges, if any.
 pub fn render_graph(graph: &Graph) -> String {
     let mut lines = Vec::new();
     for session in &graph.sessions {
         lines.push(session_line(session));
         let turns = session.turns.iter();
-        lines.extend(turns.map(|p| format!("  #{} {}", p.id.0, p.text)));
+        lines.extend(turns.map(|turn| format!("  #{} {}", turn.id.0, turn.prompt)));
     }
     if !graph.merges.is_empty() {
         lines.push("merges".to_owned());

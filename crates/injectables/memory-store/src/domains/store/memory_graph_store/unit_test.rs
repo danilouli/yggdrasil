@@ -1,4 +1,4 @@
-use ygg_domain::graph::{AgentId, Graph, GraphStore, ProjectId, Session, SessionId};
+use ygg_domain::graph::{Graph, GraphStore, Harness, Mount, ProjectId, Session, SessionId};
 
 use super::entry::MemoryGraphStore;
 
@@ -12,7 +12,8 @@ fn loads_what_was_saved() {
     let mut graph = Graph::default();
     graph.sessions.push(Session {
         id: SessionId(1),
-        agent: AgentId(1),
+        harness: Harness::ClaudeCode,
+        mount: Mount::Mounted,
         project: ProjectId(1),
         forked_from: None,
         turns: Vec::new(),
