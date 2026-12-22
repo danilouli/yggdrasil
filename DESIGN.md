@@ -44,6 +44,9 @@ while.** As in git, where the object store holds history and a working copy is w
 
 ## Principles
 
+- **Harness agnostic, proven by two.** Whatever touches a harness is built for at least two at once,
+  Claude Code and dsh (DeepSeek Harness) to begin with, behind one port. What only one of them does
+  stays in its adapter.
 - **Traces are lossless.** Compacting a trace would lose information for good, and a session could
   never be mounted back as it was. Compaction is a **view computed at mount time**.
 - **No repetition, by structure sharing.** A fork points at its fork point and never copies the
@@ -68,7 +71,7 @@ Each harness gets an adapter, at the level it allows:
 
 | Level | Means | Likely for |
 | --- | --- | --- |
-| native | the trace is written back as the harness's own session: exact | Claude Code (its session files and the Agent SDK) |
+| native | the trace is written back as the harness's own session: exact | Claude Code (its session files and the Agent SDK), dsh (its documented session log) |
 | injected | a new session, with the history injected as a prompt: lossy | Cursor, any harness with no way in |
 | read-only | traces are read, never mounted back | a harness before its adapter can write |
 

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: add-cursor
+task: >-
+  Cursor joins as the third harness, at the level it allows. Only an adapter should be
+  needed: whatever else has to change shows where the harness port leaks.
+priority: 110
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - move-between-harnesses

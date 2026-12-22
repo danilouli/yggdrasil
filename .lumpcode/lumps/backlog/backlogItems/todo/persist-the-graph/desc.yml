@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: persist-the-graph
+task: >-
+  The graph survives between runs: a SQLite store implements the GraphStore port, and
+  reading the harnesses again only adds what is new.
+priority: 40
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - link-forks
+  - keep-turn-details

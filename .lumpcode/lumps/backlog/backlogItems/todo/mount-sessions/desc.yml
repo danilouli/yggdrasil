@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: mount-sessions
+task: >-
+  A session can be unmounted from Claude Code or dsh and mounted back into the same
+  harness, which resumes it as if it had never left. Unmounting archives the harness's
+  files; it deletes nothing until the round trip is proven for that harness.
+priority: 60
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - persist-the-graph

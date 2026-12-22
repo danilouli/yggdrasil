@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: unmount-idle-sessions
+task: >-
+  Yggdrasil decides when a session has been idle long enough, whatever its harness, and
+  unmounts it.
+priority: 100
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - mount-sessions

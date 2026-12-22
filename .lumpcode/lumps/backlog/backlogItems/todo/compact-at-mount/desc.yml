@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: compact-at-mount
+task: >-
+  A long history can be mounted compacted. The compacted view is built once per fork point
+  and reused by every session forked from it; the trace stays lossless.
+priority: 90
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - mount-sessions

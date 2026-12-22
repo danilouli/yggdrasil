@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: merge-sessions
+task: >-
+  Merging a session into another brings its unseen turns into the target's harness as one
+  new turn, so that questions split into two sessions come back into one.
+priority: 70
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - mount-sessions

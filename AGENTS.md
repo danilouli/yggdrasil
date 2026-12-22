@@ -11,5 +11,8 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before placing code: which crate family,
 - **Verify.** `npm run check` before calling work done (fmt, clippy, tests, bloup, coverage,
   typecheck). Do not run `npm run verify` (Kani proofs, slow): a person runs it occasionally. When
   you add or change a `proof.rs` or the code it proves, say so in your summary.
+- **Backlog.** Work items are in `.lumpcode/lumps/backlog/backlogItems/todo/`, lowest `priority` first,
+  done by hand for now (no worker runs them). Agree on an item's `requirements.md` with the user before
+  coding; move its folder to `backlogItems/completed/` once done.
 - **One source of truth.** Name a rule's file (`.bloup/families.ts`, `.bloup/limits.ts`,
   `clippy.toml`) instead of copying its values.

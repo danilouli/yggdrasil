@@ -2,3 +2,11 @@
 node_modules/
 .bloup/.cache/
 .DS_Store
+
+# lumpcode: per machine or generated
+.lumpcode/local.json
+.lumpcode/.cache/
+.lumpcode/worktrees/
+.lumpcode/**/contextStatusRecord.json
+.lumpcode/**/history/
+.lumpcode/**/transcripts/

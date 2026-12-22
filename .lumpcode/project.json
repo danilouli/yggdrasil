@@ -1,0 +1,5 @@
+{
+  "projectName": "yggdrasil",
+  "primaryBranches": ["main", "feature/*"],
+  "refreshCommand": "npm i"
+}

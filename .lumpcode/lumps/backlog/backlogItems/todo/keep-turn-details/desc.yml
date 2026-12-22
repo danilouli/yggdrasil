@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: keep-turn-details
+task: >-
+  A turn keeps what the agent did, not only its text: its tool calls, in a form common to
+  Claude Code and dsh, and a reference to its place in the harness's own transcript, so
+  that a session can later be mounted back exactly.
+priority: 30
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - read-sessions

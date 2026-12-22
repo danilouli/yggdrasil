@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: link-forks
+task: >-
+  Sessions forked from one another are linked in the graph and the turns they share are
+  held once, whether the harness records the fork (Claude Code) or only copies the history
+  (dsh). See memo.md.
+priority: 20
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - read-sessions

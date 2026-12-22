@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: read-sessions
+task: >-
+  `ygg` prints the real sessions of a project, from Claude Code and dsh alike, with their
+  turns (prompt and reply). Both are read through one harness port, and nothing is written
+  to their files. See memo.md for what each one stores.
+priority: 10
+stages: [manualReq, testImpl, impl]

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: show-the-graph
+task: >-
+  The desktop app draws the graph of real sessions, across harnesses, with their forks and
+  merges, so that one can follow what came from where.
+priority: 50
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - link-forks

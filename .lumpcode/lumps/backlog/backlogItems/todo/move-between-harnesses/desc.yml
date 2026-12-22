@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: move-between-harnesses
+task: >-
+  A Claude Code session can be continued in dsh, and a dsh session in Claude Code, with no
+  handoff file written by hand; what happened there comes back into the graph.
+priority: 80
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - mount-sessions
