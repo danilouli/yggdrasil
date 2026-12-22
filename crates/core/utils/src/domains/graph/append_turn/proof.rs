@@ -34,8 +34,11 @@ fn any_graph_session_and_turn() -> (Graph, SessionId, Turn) {
 fn accepted_turns_have_a_known_session_and_a_fresh_id() {
     let (mut graph, session, appended) = any_graph_session_and_turn();
     let first = graph.sessions[0].turns[0].id;
-    let accepted = append_turn(&mut graph, session, appended.clone()).is_ok();
-    assert_eq!(accepted, session == SessionId(0) && appended.id != first);
+    let id = appended.id;
+    let accepted = append_turn(&mut graph, session, appended).is_ok();
+    assert_eq!(accepted, session == SessionId(0) && id != first);
     let held = graph.sessions[0].turns.len();
     assert_eq!(held, if accepted { 2 } else { 1 });
+    // Freeing the graph is most of the formula, and no part of the claim.
+    std::mem::forget(graph);
 }

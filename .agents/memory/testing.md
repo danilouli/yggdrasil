@@ -161,7 +161,8 @@ time follows the formula's shape, not the number of inputs: about 10⁵⁷ input
 4 × 10⁹ in 31 s. What grows the formula:
 
 - loops, copied `unwind` times, and loops inside loops;
-- heap: `Vec` growth, `String`, pointers;
+- heap: `Vec` growth, `String`, pointers, and **freeing** them: end a proof with `std::mem::forget` on
+  what it built (`append_turn` went from past 60 s to a few seconds);
 - symbolic lengths: `any_vec` puts every length in the formula at once.
 
 So: make only the inputs that matter symbolic, keep the bounds as small as still says something, and
