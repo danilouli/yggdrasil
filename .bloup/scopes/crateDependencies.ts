@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
-import type { ScopeCheck } from "@bloup/bca"
+import type { ScopeCheck } from "@bloupdev/core"
 import { devOnly, families, familyOf, type Family } from "../families.ts"
 import { readManifest, type Manifest } from "./readManifest.ts"
 

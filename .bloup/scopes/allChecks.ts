@@ -1,4 +1,4 @@
-import type { ScopeCheck } from "@bloup/bca"
+import type { ScopeCheck } from "@bloupdev/core"
 
 // Runs every check and reports all their problems together.
 export function allChecks(checks: readonly ScopeCheck[]): ScopeCheck {

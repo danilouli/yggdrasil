@@ -8,7 +8,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) before placing code: which crate family,
 - **Test.** Practices in [.agents/memory/testing.md](.agents/memory/testing.md). Properties
   (single or metamorphic, sampled by proptest or proven by Kani) follow the `property-testing`
   skill (`.agents/skills/`); whether an atom deserves properties is your call.
-- **Verify.** `npm run check` before calling work done (fmt, clippy, tests, bca, coverage,
+- **Verify.** `npm run check` before calling work done (fmt, clippy, tests, bloup, coverage,
   typecheck). Do not run `npm run verify` (Kani proofs, slow): a person runs it occasionally. When
   you add or change a `proof.rs` or the code it proves, say so in your summary.
 - **One source of truth.** Name a rule's file (`.bloup/families.ts`, `.bloup/limits.ts`,

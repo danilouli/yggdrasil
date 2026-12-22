@@ -1,5 +1,5 @@
 import path from "node:path"
-import type { GetTraits, ScopeCheck } from "@bloup/bca"
+import type { GetTraits, ScopeCheck } from "@bloupdev/core"
 import { applied } from "../traits/applicability.ts"
 
 const crateSource = /^crates\/(?:[a-z]+\/[a-z0-9-]+)\/src\/(.+)$/

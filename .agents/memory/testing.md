@@ -138,7 +138,7 @@ properties:
   that only builds such inputs, or `kani::assume`.
 - Each scope is where that check stops: the types, the sizes, what is fixed. It is what the harness
   leaves out, written next to the claim. Say "every" for a proof and "sampled" for proptest.
-- bca checks the match: each listed file exists, is wired in `mod.rs`, and holds exactly one harness
+- bloup checks the match: each listed file exists, is wired in `mod.rs`, and holds exactly one harness
   per property that lists it plus its `inputs` fn; no harness is left undeclared.
 
 ## Properties or a proof
@@ -165,7 +165,7 @@ time follows the formula's shape, not the number of inputs: about 10⁵⁷ input
 - symbolic lengths: `any_vec` puts every length in the formula at once.
 
 So: make only the inputs that matter symbolic, keep the bounds as small as still says something, and
-prefer a one-pass assertion to a nested one when they are equivalent under the hypothesis. bca holds
+prefer a one-pass assertion to a nested one when they are equivalent under the hypothesis. bloup holds
 every proof to `maxUnwind` and `maxSymbolicLen` in `.bloup/limits.ts`; `npm run verify` fails a proof
 past `proofTimeoutSeconds`.
 

@@ -1,4 +1,4 @@
-import type { ContentEntry } from "@bloup/bca"
+import type { ContentEntry } from "@bloupdev/core"
 import { baseName } from "../rustText.ts"
 import { readScenarios } from "./readScenarios.ts"
 import { testNames } from "./testNames.ts"

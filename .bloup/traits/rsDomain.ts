@@ -1,4 +1,4 @@
-import type { CheckTrait, ContentEntry, Trait } from "@bloup/bca"
+import type { CheckTrait, ContentEntry, Trait } from "@bloupdev/core"
 import type { Applicability } from "./applicability.ts"
 import { propertyFiles, propertyProblems } from "./properties/propertyProblems.ts"
 import { baseName, lengthProblems } from "./rustText.ts"

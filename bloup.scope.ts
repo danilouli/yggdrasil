@@ -1,4 +1,4 @@
-import type { Scope } from "@bloup/bca"
+import type { Scope } from "@bloupdev/core"
 import { allChecks } from "./.bloup/scopes/allChecks.ts"
 import { crateDependencies } from "./.bloup/scopes/crateDependencies.ts"
 import { rustSources } from "./.bloup/scopes/rustSources.ts"

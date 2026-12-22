@@ -1,4 +1,4 @@
-import { readTraitMemory } from "@bloup/bca"
+import { readTraitMemory } from "@bloupdev/core"
 
 // The folders where the rs-logic trait holds, from the cache `bloup check traits` writes.
 export function logicAtoms(root: string): string[] {

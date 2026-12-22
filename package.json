@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "bloup": "node --experimental-strip-types node_modules/@bloup/bca/src/cli.ts",
+    "bloup": "bloup",
     "check:arch": "npm run bloup -- check",
     "check:rust": "cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
     "check": "npm run check:rust && npm run check:arch && npm run check:coverage && npm run typecheck",
@@ -13,12 +13,9 @@
     "coverage:html": "cargo llvm-cov --workspace --html"
   },
   "devDependencies": {
-    "@bloup/bca": "file:../Bloup/packages/bca",
+    "@bloupdev/core": "file:../Bloup/packages/oss/packages/core",
     "@types/node": "^22.20.7",
     "typescript": "^7.0.2",
     "yaml": "^2.9.1"
-  },
-  "dependencies": {
-    "@anthropic-ai/claude-code": "^2.1.354"
   }
 }

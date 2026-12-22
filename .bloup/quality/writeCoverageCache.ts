@@ -3,7 +3,7 @@ import path from "node:path"
 import { limits } from "../limits.ts"
 import type { AtomCoverage } from "./atomCoverage.ts"
 
-// The last run's per-atom numbers, next to bca's traits.json, so they can be read without a rerun.
+// The last run's per-atom numbers, next to bloup's traits.json, so they can be read without a rerun.
 export const coverageCache = ".bloup/.cache/coverage.json"
 
 export function writeCoverageCache(root: string, results: AtomCoverage[]): void {

@@ -29,7 +29,7 @@ Every crate is `crates/<family>/<name>/`, except the four core crates at `crates
 | `tools/*` | Developer helpers that never decide what gets accepted; reach other crates only as dev-dependencies | `ygg-testkit` (shared proptest generators) |
 
 Bloup's `connectors`, `capabilities` and `guards` families are not used yet: nothing holds a secret.
-The guards are the bca traits and scopes in `.bloup/` (TypeScript, since bca is).
+The guards are the bloup traits and scopes in `.bloup/` (TypeScript, since bloup is).
 
 ### Dependency direction
 
@@ -135,7 +135,7 @@ complexity ceilings are in [clippy.toml](clippy.toml).
 
 | What | Where |
 | --- | --- |
-| Atom shapes, domain grammar, every atom declared in its `mod.rs`, file length | `.bloup/traits/` (bca traits) |
+| Atom shapes, domain grammar, every atom declared in its `mod.rs`, file length | `.bloup/traits/` (bloup traits) |
 | Scenarios: `scenarios.yml` well formed, one int test per scenario | `.bloup/traits/scenarios/` |
 | Properties: `properties.yml` well formed, one harness per property in each file it lists; proofs within the unwind and length limits | `.bloup/traits/properties/` (limits in `.bloup/limits.ts`) |
 | Every `.rs` file is an entry or part of an atom | `.bloup/scopes/rustSources.ts` |
@@ -167,7 +167,7 @@ stable Rust (`cargo kani` brings its own pinned nightly).
 Its limit is bounds: it proves "for all graphs up to this size", which suits the small pure atoms of
 `core/utils` and `core/extensions`. A proof is a property checked by `proof.rs`, declared in
 `properties.yml` with the scope it covers. Its time follows the shape of the formula Kani builds,
-not the number of inputs, and cannot be predicted: bca bounds the shape (`maxUnwind`,
+not the number of inputs, and cannot be predicted: bloup bounds the shape (`maxUnwind`,
 `maxSymbolicLen`), and `npm run verify` stops each proof at `proofTimeoutSeconds`.
 
 **Creusot** later, for the few algorithms that deserve an unbounded proof (graph merge, layout

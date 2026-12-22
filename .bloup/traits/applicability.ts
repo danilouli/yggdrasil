@@ -1,4 +1,4 @@
-import type { Json } from "@bloup/bca"
+import type { Json } from "@bloupdev/core"
 
 // Data of a trait that does not hold: was the path even trying to be this shape?
 // Reports only explain the shapes that applied.

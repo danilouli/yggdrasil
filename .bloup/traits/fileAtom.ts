@@ -1,4 +1,4 @@
-import type { Trait } from "@bloup/bca"
+import type { Trait } from "@bloupdev/core"
 import type { Applicability } from "./applicability.ts"
 import { atomName, baseName, lengthProblems, withoutComments } from "./rustText.ts"
 
