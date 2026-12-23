@@ -1,0 +1,8 @@
+{
+  "$schema": "https://lumpcode.com/schemas/groupConfig.schema.json",
+  "discoveryBranch": "main",
+  "include": [
+    "backlog"
+  ],
+  "cron": "*/5 * * * *"
+}
