@@ -13,7 +13,7 @@
     "coverage:html": "cargo llvm-cov --workspace --html"
   },
   "devDependencies": {
-    "@bloupdev/core": "file:../Bloup/packages/oss/packages/core",
+    "@bloupdev/core": "^0.1.0",
     "@types/node": "^22.20.7",
     "lumpcode": "0.0.0-nightly.20261219-054705.sha-05e6817",
     "typescript": "^7.0.2",
