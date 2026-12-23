@@ -1,10 +1,12 @@
-use ygg_domain::graph::{Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId};
+use ygg_domain::graph::{
+    Harness, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn, TurnId,
+};
 
-use super::entry::LocalWorkspace;
+use super::entry::Workspace;
 
 #[test]
 fn records_a_session_of_two_turns() {
-    let mut workspace = LocalWorkspace::default();
+    let mut workspace = Workspace::default();
     workspace
         .open_session(Session {
             id: SessionId(1),
@@ -17,8 +19,8 @@ fn records_a_session_of_two_turns() {
         .unwrap();
     let turns = [1, 2].map(|id| Turn {
         id: TurnId(id),
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     });
     for turn in turns.clone() {

@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 ygg-domain.workspace = true
-ygg-local.workspace = true
+ygg-headless.workspace = true
 
 [lints]
 workspace = true

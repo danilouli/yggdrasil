@@ -1,5 +1,5 @@
 use proptest::prelude::*;
-use ygg_domain::graph::{CommitId, Turn, TurnId};
+use ygg_domain::graph::{CommitId, Prompt, Reply, Turn, TurnId};
 
 use crate::domains::graph::ID_RANGE;
 
@@ -10,8 +10,8 @@ pub fn any_turn() -> impl Strategy<Value = Turn> {
     let parts = (ID_RANGE, "[a-z]{0,4}", "[a-z]{0,4}", commit);
     parts.prop_map(|(id, prompt, reply, commit)| Turn {
         id: TurnId(id),
-        prompt,
-        reply,
+        prompt: Prompt { content: prompt },
+        reply: Reply { content: reply },
         commit,
     })
 }

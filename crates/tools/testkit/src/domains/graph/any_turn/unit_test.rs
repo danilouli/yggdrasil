@@ -6,7 +6,7 @@ use super::entry::any_turn;
 fn draws_ids_from_the_range_and_short_texts() {
     for turn in sample(&any_turn(), 200) {
         assert!(ID_RANGE.contains(&turn.id.0));
-        assert!(turn.prompt.len() <= 4 && turn.reply.len() <= 4);
+        assert!(turn.prompt.content.len() <= 4 && turn.reply.content.len() <= 4);
     }
 }
 

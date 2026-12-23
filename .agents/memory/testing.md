@@ -68,7 +68,7 @@ A property lives in the **smallest unit that contains every function it calls**,
 | one atom's function | the atom | pushing twice = pushing once (`push_unique`) |
 | one atom that owns both directions | the atom | `memory_graph_store`: `save` then `load`; its one primary item, the `GraphStore` impl, holds both |
 | several atoms of one domain | the domain, next to `scenarios.yml` | `decode(encode(x)) = x` when `encode` and `decode` are two atoms; the fork point invariant above |
-| atoms of several domains or crates | the domain that composes them | properties of `LocalWorkspace` in `operators/local` |
+| atoms of several domains or crates | the domain that composes them | properties of `Workspace` in `operators/headless` |
 
 Both levels use the same files: `properties.yml`, with the `property_test.rs` and `proof.rs` it
 lists. A domain's

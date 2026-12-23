@@ -7,7 +7,7 @@ fn named(point: TurnRef) -> String {
 fn harness_name(harness: Harness) -> &'static str {
     match harness {
         Harness::ClaudeCode => "Claude Code",
-        Harness::Cursor => "Cursor",
+        Harness::Dsh => "dsh",
     }
 }
 
@@ -35,7 +35,7 @@ pub fn render_graph(graph: &Graph) -> String {
     for session in &graph.sessions {
         lines.push(session_line(session));
         let turns = session.turns.iter();
-        lines.extend(turns.map(|turn| format!("  #{} {}", turn.id.0, turn.prompt)));
+        lines.extend(turns.map(|turn| format!("  #{} {}", turn.id.0, turn.prompt.content)));
     }
     if !graph.merges.is_empty() {
         lines.push("merges".to_owned());

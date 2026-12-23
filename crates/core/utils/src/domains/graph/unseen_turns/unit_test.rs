@@ -1,5 +1,6 @@
 use ygg_domain::graph::{
-    Graph, GraphError, Harness, Merge, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+    Graph, GraphError, Harness, Merge, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn,
+    TurnId, TurnRef,
 };
 
 use super::entry::unseen_turns;
@@ -22,8 +23,8 @@ fn session(id: u64, forked_from: Option<TurnRef>, turns: &[u64]) -> Session {
             .iter()
             .map(|&id| Turn {
                 id: TurnId(id),
-                prompt: String::new(),
-                reply: String::new(),
+                prompt: Prompt::default(),
+                reply: Reply::default(),
                 commit: None,
             })
             .collect(),
@@ -38,6 +39,7 @@ fn merge(from: TurnRef, into: TurnRef) -> Merge {
 fn main_and_two_forks() -> Graph {
     let fork_point = Some(at(1, 2));
     Graph {
+        projects: Vec::new(),
         sessions: vec![
             session(1, None, &[1, 2, 3]),
             session(2, fork_point, &[1, 2]),
@@ -51,8 +53,8 @@ fn main_and_two_forks() -> Graph {
 fn push(graph: &mut Graph, session: usize, turn: u64) {
     let turn = Turn {
         id: TurnId(turn),
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     };
     graph.sessions[session].turns.push(turn);

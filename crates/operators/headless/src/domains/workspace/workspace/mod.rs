@@ -2,4 +2,4 @@ mod entry;
 #[cfg(test)]
 mod unit_test;
 
-pub use entry::LocalWorkspace;
+pub use entry::Workspace;

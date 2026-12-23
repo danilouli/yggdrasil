@@ -1,5 +1,6 @@
 use ygg_domain::graph::{
-    Graph, GraphError, GraphStore, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId,
+    Graph, GraphError, GraphStore, Harness, Mount, ProjectId, Prompt, Reply, Session, SessionId,
+    Turn, TurnId,
 };
 
 use super::entry::record_turn;
@@ -19,8 +20,8 @@ impl GraphStore for FakeStore {
 fn turn(id: u64) -> Turn {
     Turn {
         id: TurnId(id),
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     }
 }

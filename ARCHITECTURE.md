@@ -2,7 +2,7 @@
 
 Yggdrasil keeps the trace of every agent session, of every harness and project, in one graph:
 sessions are its nodes, linked by forks and merges, and a session is mounted into a harness (Claude
-Code, Cursor…) to run. The model and its principles are in [DESIGN.md](DESIGN.md); this file is how
+Code, dsh…) to run. The model and its principles are in [DESIGN.md](DESIGN.md); this file is how
 the code is laid out. In code, the model is `ygg-domain`'s `graph` domain: a `Session` names its
 `harness` and `mount` state and holds its `turns` (its trace), a `TurnRef` names a turn in the graph,
 a `Merge` links two turns.
@@ -24,8 +24,8 @@ Every crate is `crates/<family>/<name>/`, except the four core crates at `crates
 | `libs/*` | Shared technical or UI code (graph layout, widgets) | — |
 | `drivers/*` | I/O and heavy crates, no domain type (PTY, file watching, SQLite, reading and writing harness transcripts) | — |
 | `injectables/*` | Implementations of domain ports, no secret (the store; later, one adapter per harness) | `ygg-memory-store` |
-| `operators/*` | The only place usages meet their injectables | `ygg-local` |
-| `apps/*` | What a user runs: the CLI now, the graph UI later | `ygg-cli` (`ygg`) |
+| `operators/*` | The only place usages meet their injectables; `ygg-headless` is the headless SDK every UI and tool builds on | `ygg-headless` |
+| `apps/*` | What a user or an agent runs: the agent-facing CLI, the desktop ADE | `ygg-cli` (`ygg`), `ygg-desktop` |
 | `tools/*` | Developer helpers that never decide what gets accepted; reach other crates only as dev-dependencies | `ygg-testkit` (shared proptest generators) |
 
 Bloup's `connectors`, `capabilities` and `guards` families are not used yet: nothing holds a secret.

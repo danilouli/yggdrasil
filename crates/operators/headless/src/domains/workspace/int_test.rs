@@ -1,6 +1,8 @@
-use ygg_domain::graph::{Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef};
+use ygg_domain::graph::{
+    Harness, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn, TurnId, TurnRef,
+};
 
-use super::LocalWorkspace;
+use super::Workspace;
 
 fn session(id: u64, harness: Harness, forked_from: Option<TurnRef>) -> Session {
     Session {
@@ -16,24 +18,24 @@ fn session(id: u64, harness: Harness, forked_from: Option<TurnRef>) -> Session {
 fn turn(id: u64) -> Turn {
     Turn {
         id: TurnId(id),
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     }
 }
 
 #[test]
-fn a_claude_code_session_is_forked_into_cursor() {
+fn a_claude_code_session_is_forked_into_dsh() {
     let fork_point = TurnRef {
         session: SessionId(1),
         turn: TurnId(1),
     };
-    let mut workspace = LocalWorkspace::default();
+    let mut workspace = Workspace::default();
     workspace
         .open_session(session(1, Harness::ClaudeCode, None))
         .unwrap();
     workspace.record_turn(SessionId(1), turn(1)).unwrap();
-    let fork = session(2, Harness::Cursor, Some(fork_point));
+    let fork = session(2, Harness::Dsh, Some(fork_point));
     workspace.open_session(fork).unwrap();
     workspace.record_turn(SessionId(2), turn(1)).unwrap();
     let graph = workspace.graph();
@@ -44,7 +46,7 @@ fn a_claude_code_session_is_forked_into_cursor() {
         .collect();
     let expected = [
         (Harness::ClaudeCode, None),
-        (Harness::Cursor, Some(fork_point)),
+        (Harness::Dsh, Some(fork_point)),
     ];
     assert_eq!(forks, expected);
 }
