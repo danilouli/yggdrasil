@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: claude-code-reader
+task: >-
+  Add the `ygg-claude-transcript` driver and `ygg-claude-code` injectable implementing
+  `HarnessReader`, register `ClaudeCodeReader` in `Workspace::default()`, and make real
+  Claude Code sessions live in `ygg sessions` and `ygg show`.
+priority: 30
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - harness-port-and-cli

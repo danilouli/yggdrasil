@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: dsh-reader
+task: >-
+  Add the `ygg-dsh-transcript` driver (Zstd + plain JSONL v4) and `ygg-dsh` injectable
+  implementing `HarnessReader`, and register `DshReader` in `Workspace::default()` so real
+  dsh sessions appear alongside Claude Code in `ygg sessions` and `ygg show`.
+priority: 40
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - harness-port-and-cli

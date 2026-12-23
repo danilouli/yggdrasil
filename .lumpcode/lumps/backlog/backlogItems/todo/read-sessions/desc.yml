@@ -1,8 +1,7 @@
 # yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
 name: read-sessions
 task: >-
-  `ygg` prints the real sessions of a project, from Claude Code and dsh alike, with their
-  turns (prompt and reply). Both are read through one harness port, and nothing is written
-  to their files. See memo.md for what each one stores.
+  `ygg-headless` and `ygg` discover and read real Claude Code and dsh sessions across every
+  project, with their full prompts and replies, behind one `HarnessReader` port and without
+  writing to harness files. See requirements.md, types.md and tickets/.
 priority: 10
-stages: [manualReq, testImpl, impl]

@@ -1,0 +1,223 @@
+desc: "Rename ygg-local to ygg-headless, switch Harness to ClaudeCode/Dsh, wrap Prompt/Reply, add Project to Graph, and update docs and tests."
+files:
+  Cargo.toml:
+    desc: "Rename ygg-local workspace dependency to ygg-headless at crates/operators/headless."
+    "-": 1
+    "+": 1
+  DESIGN.md:
+    desc: "Document the three-layer split (ygg-headless SDK, ygg-desktop ADE, agent-first ygg CLI) and remove Cursor references."
+    "-": 8
+    "+": 20
+  ARCHITECTURE.md:
+    desc: "Rename ygg-local to ygg-headless, clarify ygg-cli's agent-facing role, and drop Cursor references."
+    "-": 4
+    "+": 6
+  .agents/memory/testing.md:
+    desc: "Update LocalWorkspace / operators/local reference to Workspace / operators/headless."
+    "-": 1
+    "+": 1
+  crates/core/domain/src/domains/graph/harness_type.rs:
+    desc: "Replace Harness::Cursor with Harness::Dsh."
+    "-": 1
+    "+": 1
+    symbols:
+      Harness: update
+  crates/core/domain/src/domains/graph/turn_type.rs:
+    desc: "Add Prompt and Reply wrapper structs and use them on Turn."
+    "-": 4
+    "+": 16
+    symbols:
+      Prompt: create
+      Reply: create
+      Turn: update
+  crates/core/domain/src/domains/graph/project_type.rs:
+    desc: "Add Project { id: ProjectId, path: PathBuf } alongside ProjectId."
+    "-": 1
+    "+": 10
+    symbols:
+      Project: create
+  crates/core/domain/src/domains/graph/graph_type.rs:
+    desc: "Add projects: Vec<Project> to Graph."
+    "-": 2
+    "+": 4
+    symbols:
+      Graph: update
+  crates/core/domain/src/domains/graph/mod.rs:
+    desc: "Re-export Project, Prompt, and Reply."
+    "-": 2
+    "+": 2
+  crates/core/utils/src/domains/graph/add_session/unit_test.rs:
+    desc: "Construct Graph with projects and Turn with Prompt/Reply."
+    "-": 4
+    "+": 4
+  crates/core/utils/src/domains/graph/append_turn/unit_test.rs:
+    desc: "Construct Turn with Prompt and Reply."
+    "-": 4
+    "+": 4
+  crates/core/utils/src/domains/graph/append_turn/proof.rs:
+    desc: "Construct Turn with Prompt/Reply and Graph with projects: Vec::new()."
+    "-": 3
+    "+": 4
+    symbols:
+      turn: update
+      any_graph_session_and_turn: update
+  crates/core/utils/src/domains/graph/transcript/unit_test.rs:
+    desc: "Construct Turn with Prompt and Reply."
+    "-": 4
+    "+": 4
+  crates/core/utils/src/domains/graph/unseen_turns/unit_test.rs:
+    desc: "Construct Turn with Prompt and Reply."
+    "-": 4
+    "+": 4
+  crates/core/utils/src/domains/graph/int_test.rs:
+    desc: "Construct Turn with Prompt and Reply."
+    "-": 4
+    "+": 4
+  crates/core/utils/src/domains/graph/property_test.rs:
+    desc: "Construct Turn with Prompt and Reply."
+    "-": 4
+    "+": 4
+  crates/core/usages/src/domains/recording/int_test.rs:
+    desc: "Construct Turn with Prompt and Reply."
+    "-": 4
+    "+": 4
+  crates/core/usages/src/domains/recording/open_session/unit_test.rs:
+    desc: "Update harness fixture if needed."
+    "-": 1
+    "+": 1
+  crates/core/usages/src/domains/recording/record_turn/unit_test.rs:
+    desc: "Construct Turn with Prompt and Reply."
+    "-": 4
+    "+": 4
+  crates/injectables/memory-store/src/domains/store/int_test.rs:
+    desc: "Construct Graph with projects and Turn with Prompt/Reply if constructed."
+    "-": 2
+    "+": 3
+  crates/tools/testkit/src/domains/graph/any_session/entry.rs:
+    desc: "Generate Harness::Dsh instead of Harness::Cursor."
+    "-": 1
+    "+": 1
+    symbols:
+      any_session: update
+  crates/tools/testkit/src/domains/graph/any_session/unit_test.rs:
+    desc: "Check Harness::Dsh instead of Harness::Cursor."
+    "-": 1
+    "+": 1
+  crates/tools/testkit/src/domains/graph/any_turn/entry.rs:
+    desc: "Wrap generated prompt and reply in Prompt and Reply structs."
+    "-": 3
+    "+": 5
+    symbols:
+      any_turn: update
+  crates/tools/testkit/src/domains/graph/any_turn/unit_test.rs:
+    desc: "Check turn.prompt.content and turn.reply.content lengths."
+    "-": 1
+    "+": 1
+  crates/tools/testkit/src/domains/graph/any_graph/entry.rs:
+    desc: "Populate Graph::projects in any_graph."
+    "-": 2
+    "+": 4
+    symbols:
+      any_graph: update
+  crates/operators/local/Cargo.toml:
+    desc: "Removed (moved to crates/operators/headless/Cargo.toml)."
+    "-": 14
+    "+": 0
+  crates/operators/local/src/lib.rs:
+    desc: "Removed (moved to crates/operators/headless/src/lib.rs)."
+    "-": 7
+    "+": 0
+  crates/operators/local/src/domains/workspace/mod.rs:
+    desc: "Removed (moved to crates/operators/headless)."
+    "-": 7
+    "+": 0
+  crates/operators/local/src/domains/workspace/scenarios.yml:
+    desc: "Removed (moved to crates/operators/headless)."
+    "-": 5
+    "+": 0
+  crates/operators/local/src/domains/workspace/int_test.rs:
+    desc: "Removed (moved to crates/operators/headless)."
+    "-": 50
+    "+": 0
+  crates/operators/local/src/domains/workspace/local_workspace/mod.rs:
+    desc: "Removed (moved to crates/operators/headless)."
+    "-": 5
+    "+": 0
+  crates/operators/local/src/domains/workspace/local_workspace/entry.rs:
+    desc: "Removed (renamed to Workspace under crates/operators/headless)."
+    "-": 34
+    "+": 0
+    symbols:
+      LocalWorkspace: delete
+  crates/operators/local/src/domains/workspace/local_workspace/unit_test.rs:
+    desc: "Removed (moved to crates/operators/headless)."
+    "-": 28
+    "+": 0
+  crates/operators/headless/Cargo.toml:
+    desc: "Renamed operator crate manifest (ygg-headless)."
+    "-": 0
+    "+": 14
+  crates/operators/headless/src/lib.rs:
+    desc: "Crate entry re-exporting workspace domain."
+    "-": 0
+    "+": 7
+  crates/operators/headless/src/domains/workspace/mod.rs:
+    desc: "Barrel exporting Workspace."
+    "-": 0
+    "+": 7
+  crates/operators/headless/src/domains/workspace/scenarios.yml:
+    desc: "Scenario updated to fork a Claude Code session into dsh."
+    "-": 0
+    "+": 5
+  crates/operators/headless/src/domains/workspace/int_test.rs:
+    desc: "Integration test for Workspace using Harness::Dsh and Prompt/Reply."
+    "-": 0
+    "+": 54
+  crates/operators/headless/src/domains/workspace/workspace/mod.rs:
+    desc: "Atom barrel for Workspace."
+    "-": 0
+    "+": 5
+  crates/operators/headless/src/domains/workspace/workspace/entry.rs:
+    desc: "Headless SDK Workspace struct (renamed from LocalWorkspace)."
+    "-": 0
+    "+": 34
+    symbols:
+      Workspace: create
+  crates/operators/headless/src/domains/workspace/workspace/unit_test.rs:
+    desc: "Unit tests for Workspace."
+    "-": 0
+    "+": 30
+  crates/apps/cli/Cargo.toml:
+    desc: "Depend on ygg-headless instead of ygg-local."
+    "-": 1
+    "+": 1
+  crates/apps/cli/src/domains/overview/demo_steps_const.rs:
+    desc: "Use Harness::Dsh instead of Harness::Cursor in demo steps."
+    "-": 1
+    "+": 1
+    symbols:
+      DEMO_STEPS: update
+  crates/apps/cli/src/domains/overview/render_graph/entry.rs:
+    desc: "Render Harness::Dsh and Turn::prompt.content."
+    "-": 2
+    "+": 2
+    symbols:
+      render_graph: update
+  crates/apps/cli/src/domains/overview/render_graph/unit_test.rs:
+    desc: "Update fixture to Harness::Dsh and Prompt/Reply."
+    "-": 4
+    "+": 4
+  crates/apps/cli/src/domains/overview/seed_demo/entry.rs:
+    desc: "Use ygg-headless::workspace::Workspace and Prompt/Reply."
+    "-": 6
+    "+": 8
+    symbols:
+      seed_demo: update
+  crates/apps/cli/src/domains/overview/scenarios.yml:
+    desc: "Update demo scenario from Cursor to dsh."
+    "-": 2
+    "+": 2
+  crates/apps/cli/src/domains/overview/int_test.rs:
+    desc: "Assert dsh fork in demo render."
+    "-": 1
+    "+": 1

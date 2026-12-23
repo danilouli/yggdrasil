@@ -1,0 +1,115 @@
+desc: "Add ygg-dsh-transcript driver (v4 JSONL + Zstd) and ygg-dsh injectable, and register DshReader in Workspace::default()."
+files:
+  Cargo.toml:
+    desc: "Pin zstd, ensure crates/drivers/* member glob exists, and add ygg-dsh-transcript and ygg-dsh workspace deps."
+    "-": 0
+    "+": 5
+  crates/drivers/dsh-transcript/Cargo.toml:
+    desc: "Manifest for ygg-dsh-transcript driver (serde, serde_json, zstd)."
+    "-": 0
+    "+": 15
+  crates/drivers/dsh-transcript/src/lib.rs:
+    desc: "Crate entry exporting transcript domain."
+    "-": 0
+    "+": 7
+  crates/drivers/dsh-transcript/src/domains/transcript/mod.rs:
+    desc: "Barrel for dsh transcript driver domain."
+    "-": 0
+    "+": 14
+  crates/drivers/dsh-transcript/src/domains/transcript/scenarios.yml:
+    desc: "Integration scenario for scanning and reading compressed and plain dsh v4 logs."
+    "-": 0
+    "+": 6
+  crates/drivers/dsh-transcript/src/domains/transcript/int_test.rs:
+    desc: "Integration test exercising scan_sessions then read_session on Zstd and plain fixtures."
+    "-": 0
+    "+": 75
+  crates/drivers/dsh-transcript/src/domains/transcript/raw_session_type.rs:
+    desc: "Raw driver structs for handles, warnings, scan results, and turns."
+    "-": 0
+    "+": 38
+    symbols:
+      RawDshHandle: create
+      RawDshScanWarning: create
+      RawDshScanResult: create
+      RawDshTurn: create
+  crates/drivers/dsh-transcript/src/domains/transcript/driver_error_type.rs:
+    desc: "DshDriverError enum."
+    "-": 0
+    "+": 9
+    symbols:
+      DshDriverError: create
+  crates/drivers/dsh-transcript/src/domains/transcript/scan_sessions/mod.rs:
+    desc: "Atom barrel for scan_sessions."
+    "-": 0
+    "+": 5
+  crates/drivers/dsh-transcript/src/domains/transcript/scan_sessions/entry.rs:
+    desc: "Scan <root>/*/*/, select highest generation, decode header frame/line, skip subagents, collect warnings."
+    "-": 0
+    "+": 110
+    symbols:
+      scan_sessions: create
+  crates/drivers/dsh-transcript/src/domains/transcript/scan_sessions/unit_test.rs:
+    desc: "Unit tests for scan_sessions (Zstd/plain, v0-v3 warnings, subagents, corrupt headers)."
+    "-": 0
+    "+": 115
+  crates/drivers/dsh-transcript/src/domains/transcript/read_session/mod.rs:
+    desc: "Atom barrel for read_session."
+    "-": 0
+    "+": 5
+  crates/drivers/dsh-transcript/src/domains/transcript/read_session/entry.rs:
+    desc: "Decode dsh v4 plain/multi-frame Zstd logs into prompt/reply turns with truncated-tail tolerance."
+    "-": 0
+    "+": 115
+    symbols:
+      read_session: create
+  crates/drivers/dsh-transcript/src/domains/transcript/read_session/unit_test.rs:
+    desc: "Unit tests covering turns, source.kind filtering, compaction replace, torn Zstd frames, and v0-v3 refusal."
+    "-": 0
+    "+": 120
+  crates/injectables/dsh/Cargo.toml:
+    desc: "Manifest for ygg-dsh injectable (ygg-domain, ygg-dsh-transcript)."
+    "-": 0
+    "+": 13
+  crates/injectables/dsh/src/lib.rs:
+    desc: "Crate entry exporting reader domain."
+    "-": 0
+    "+": 7
+  crates/injectables/dsh/src/domains/reader/mod.rs:
+    desc: "Barrel exporting DshReader."
+    "-": 0
+    "+": 7
+  crates/injectables/dsh/src/domains/reader/scenarios.yml:
+    desc: "Integration scenario for DshReader through HarnessReader."
+    "-": 0
+    "+": 6
+  crates/injectables/dsh/src/domains/reader/int_test.rs:
+    desc: "Integration test for DshReader over compressed and plain fixtures."
+    "-": 0
+    "+": 75
+  crates/injectables/dsh/src/domains/reader/dsh_reader/mod.rs:
+    desc: "Atom barrel for DshReader."
+    "-": 0
+    "+": 5
+  crates/injectables/dsh/src/domains/reader/dsh_reader/entry.rs:
+    desc: "Implement HarnessReader for Harness::Dsh using ygg-dsh-transcript."
+    "-": 0
+    "+": 80
+    symbols:
+      DshReader: create
+  crates/injectables/dsh/src/domains/reader/dsh_reader/unit_test.rs:
+    desc: "Unit tests covering discovery, read, UnsupportedFormat/NotFound/Io mapping, and DSH_HOME resolution."
+    "-": 0
+    "+": 95
+  crates/operators/headless/Cargo.toml:
+    desc: "Depend on ygg-dsh."
+    "-": 0
+    "+": 1
+  crates/operators/headless/src/domains/workspace/workspace/entry.rs:
+    desc: "Register DshReader::default() in Workspace::default()."
+    "-": 0
+    "+": 6
+  crates/operators/headless/src/domains/workspace/workspace/unit_test.rs:
+    desc: "Assert Workspace::default() registers a Harness::Dsh reader."
+    "-": 0
+    "+": 10

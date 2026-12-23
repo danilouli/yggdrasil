@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: read-subagents
+task: >-
+  Decide how subagent runs (Claude Code `subagents/` files and dsh sessions with
+  `parentSession`) belong in Yggdrasil — as child sessions in the graph, attached to the
+  spawning turn's tool call, or exposed behind a filter — and read them accordingly.
+priority: 120
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - read-sessions

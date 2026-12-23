@@ -1,0 +1,115 @@
+desc: "Add ygg-claude-transcript driver and ygg-claude-code injectable, and register ClaudeCodeReader in Workspace::default()."
+files:
+  Cargo.toml:
+    desc: "Add crates/drivers/* member glob and pin ygg-claude-transcript and ygg-claude-code."
+    "-": 0
+    "+": 4
+  crates/drivers/claude-transcript/Cargo.toml:
+    desc: "Manifest for ygg-claude-transcript driver (serde, serde_json)."
+    "-": 0
+    "+": 14
+  crates/drivers/claude-transcript/src/lib.rs:
+    desc: "Crate entry exporting transcript domain."
+    "-": 0
+    "+": 7
+  crates/drivers/claude-transcript/src/domains/transcript/mod.rs:
+    desc: "Barrel for Claude transcript driver domain."
+    "-": 0
+    "+": 14
+  crates/drivers/claude-transcript/src/domains/transcript/scenarios.yml:
+    desc: "Integration scenario for scanning and reading a synthetic Claude Code project."
+    "-": 0
+    "+": 6
+  crates/drivers/claude-transcript/src/domains/transcript/int_test.rs:
+    desc: "Integration test exercising scan_sessions then read_session."
+    "-": 0
+    "+": 60
+  crates/drivers/claude-transcript/src/domains/transcript/raw_session_type.rs:
+    desc: "Raw driver structs for handles, warnings, scan results, and turns."
+    "-": 0
+    "+": 38
+    symbols:
+      RawClaudeHandle: create
+      RawScanWarning: create
+      RawScanResult: create
+      RawClaudeTurn: create
+  crates/drivers/claude-transcript/src/domains/transcript/driver_error_type.rs:
+    desc: "ClaudeDriverError enum."
+    "-": 0
+    "+": 8
+    symbols:
+      ClaudeDriverError: create
+  crates/drivers/claude-transcript/src/domains/transcript/scan_sessions/mod.rs:
+    desc: "Atom barrel for scan_sessions."
+    "-": 0
+    "+": 5
+  crates/drivers/claude-transcript/src/domains/transcript/scan_sessions/entry.rs:
+    desc: "Scan <root>/*/*.jsonl, skip subagents/, peek cwd, collect warnings."
+    "-": 0
+    "+": 95
+    symbols:
+      scan_sessions: create
+  crates/drivers/claude-transcript/src/domains/transcript/scan_sessions/unit_test.rs:
+    desc: "Unit tests for scan_sessions."
+    "-": 0
+    "+": 100
+  crates/drivers/claude-transcript/src/domains/transcript/read_session/mod.rs:
+    desc: "Atom barrel for read_session."
+    "-": 0
+    "+": 5
+  crates/drivers/claude-transcript/src/domains/transcript/read_session/entry.rs:
+    desc: "Parse Claude Code JSONL turns (promptId grouping, isMeta/sidechain/tool_result filtering, truncated EOF)."
+    "-": 0
+    "+": 110
+    symbols:
+      read_session: create
+  crates/drivers/claude-transcript/src/domains/transcript/read_session/unit_test.rs:
+    desc: "Unit tests covering all Claude Code JSONL traps and error paths."
+    "-": 0
+    "+": 115
+  crates/injectables/claude-code/Cargo.toml:
+    desc: "Manifest for ygg-claude-code injectable (ygg-domain, ygg-claude-transcript)."
+    "-": 0
+    "+": 13
+  crates/injectables/claude-code/src/lib.rs:
+    desc: "Crate entry exporting reader domain."
+    "-": 0
+    "+": 7
+  crates/injectables/claude-code/src/domains/reader/mod.rs:
+    desc: "Barrel exporting ClaudeCodeReader."
+    "-": 0
+    "+": 7
+  crates/injectables/claude-code/src/domains/reader/scenarios.yml:
+    desc: "Integration scenario for ClaudeCodeReader through HarnessReader."
+    "-": 0
+    "+": 6
+  crates/injectables/claude-code/src/domains/reader/int_test.rs:
+    desc: "Integration test for ClaudeCodeReader."
+    "-": 0
+    "+": 65
+  crates/injectables/claude-code/src/domains/reader/claude_code_reader/mod.rs:
+    desc: "Atom barrel for ClaudeCodeReader."
+    "-": 0
+    "+": 5
+  crates/injectables/claude-code/src/domains/reader/claude_code_reader/entry.rs:
+    desc: "Implement HarnessReader for Harness::ClaudeCode using ygg-claude-transcript."
+    "-": 0
+    "+": 75
+    symbols:
+      ClaudeCodeReader: create
+  crates/injectables/claude-code/src/domains/reader/claude_code_reader/unit_test.rs:
+    desc: "Unit tests covering discovery, read, NotFound, Io mapping, and default root."
+    "-": 0
+    "+": 90
+  crates/operators/headless/Cargo.toml:
+    desc: "Depend on ygg-claude-code."
+    "-": 0
+    "+": 1
+  crates/operators/headless/src/domains/workspace/workspace/entry.rs:
+    desc: "Register ClaudeCodeReader::default() in Workspace::default()."
+    "-": 0
+    "+": 6
+  crates/operators/headless/src/domains/workspace/workspace/unit_test.rs:
+    desc: "Assert Workspace::default() registers a Harness::ClaudeCode reader."
+    "-": 0
+    "+": 10

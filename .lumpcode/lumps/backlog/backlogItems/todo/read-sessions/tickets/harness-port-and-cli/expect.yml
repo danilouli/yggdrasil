@@ -1,0 +1,291 @@
+desc: "Add HarnessReader port, HarnessReaders registry, ingest_session, discover/import usages, Workspace wiring, and agent-facing ygg sessions/show CLI."
+files:
+  Cargo.toml:
+    desc: "Pin clap, serde, and serde_json in workspace dependencies."
+    "-": 0
+    "+": 4
+  crates/core/domain/src/lib.rs:
+    desc: "Export new harness domain."
+    "-": 0
+    "+": 3
+  crates/core/domain/src/domains/harness/mod.rs:
+    desc: "Barrel exporting HarnessReader port and its data/error types."
+    "-": 0
+    "+": 14
+  crates/core/domain/src/domains/harness/harness_session_type.rs:
+    desc: "Define SessionHandle, HarnessTurn, HarnessSession, HarnessReaderWarning, DiscoveredSessions."
+    "-": 0
+    "+": 45
+    symbols:
+      SessionHandle: create
+      HarnessTurn: create
+      HarnessSession: create
+      HarnessReaderWarning: create
+      DiscoveredSessions: create
+  crates/core/domain/src/domains/harness/harness_reader_error_type.rs:
+    desc: "Define HarnessReaderError enum."
+    "-": 0
+    "+": 18
+    symbols:
+      HarnessReaderError: create
+  crates/core/domain/src/domains/harness/harness_reader_port.rs:
+    desc: "Define HarnessReader port trait."
+    "-": 0
+    "+": 14
+    symbols:
+      HarnessReader: create
+  crates/core/utils/src/lib.rs:
+    desc: "Export new harness domain."
+    "-": 0
+    "+": 3
+  crates/core/utils/src/domains/harness/mod.rs:
+    desc: "Barrel for harness utils domain."
+    "-": 0
+    "+": 8
+  crates/core/utils/src/domains/harness/scenarios.yml:
+    desc: "Integration scenarios for harness registry."
+    "-": 0
+    "+": 6
+  crates/core/utils/src/domains/harness/int_test.rs:
+    desc: "Integration tests for harness utils domain."
+    "-": 0
+    "+": 45
+  crates/core/utils/src/domains/harness/harness_readers/mod.rs:
+    desc: "Atom barrel for HarnessReaders."
+    "-": 0
+    "+": 5
+  crates/core/utils/src/domains/harness/harness_readers/entry.rs:
+    desc: "Implement HarnessReaders registry with duplicate check and lookup."
+    "-": 0
+    "+": 38
+    symbols:
+      HarnessReaders: create
+  crates/core/utils/src/domains/harness/harness_readers/unit_test.rs:
+    desc: "Unit tests covering register, duplicate rejection, all, and get."
+    "-": 0
+    "+": 65
+  crates/core/utils/src/domains/graph/mod.rs:
+    desc: "Export ingest_session atom."
+    "-": 0
+    "+": 2
+  crates/core/utils/src/domains/graph/ingest_session/mod.rs:
+    desc: "Atom barrel for ingest_session."
+    "-": 0
+    "+": 7
+  crates/core/utils/src/domains/graph/ingest_session/entry.rs:
+    desc: "Pure graph insertion allocating ProjectId, SessionId, and TurnIds."
+    "-": 0
+    "+": 45
+    symbols:
+      ingest_session: create
+  crates/core/utils/src/domains/graph/ingest_session/unit_test.rs:
+    desc: "Unit tests for ingest_session."
+    "-": 0
+    "+": 70
+  crates/core/utils/src/domains/graph/ingest_session/properties.yml:
+    desc: "Declare unique id and project reuse property for ingest_session."
+    "-": 0
+    "+": 8
+  crates/core/utils/src/domains/graph/ingest_session/property_test.rs:
+    desc: "Proptest verifying ingest_session invariants."
+    "-": 0
+    "+": 60
+  crates/core/usages/src/lib.rs:
+    desc: "Export new ingestion domain."
+    "-": 0
+    "+": 3
+  crates/core/usages/src/domains/ingestion/mod.rs:
+    desc: "Barrel for ingestion usages."
+    "-": 0
+    "+": 9
+  crates/core/usages/src/domains/ingestion/scenarios.yml:
+    desc: "Integration scenario for multi-harness discover and import."
+    "-": 0
+    "+": 6
+  crates/core/usages/src/domains/ingestion/int_test.rs:
+    desc: "Integration test for discover_sessions and import_session."
+    "-": 0
+    "+": 70
+  crates/core/usages/src/domains/ingestion/discover_sessions/mod.rs:
+    desc: "Atom barrel for discover_sessions."
+    "-": 0
+    "+": 5
+  crates/core/usages/src/domains/ingestion/discover_sessions/entry.rs:
+    desc: "Merge sessions and warnings across all registered readers."
+    "-": 0
+    "+": 20
+    symbols:
+      discover_sessions: create
+  crates/core/usages/src/domains/ingestion/discover_sessions/unit_test.rs:
+    desc: "Unit tests for discover_sessions."
+    "-": 0
+    "+": 75
+  crates/core/usages/src/domains/ingestion/import_session/mod.rs:
+    desc: "Atom barrel for import_session."
+    "-": 0
+    "+": 5
+  crates/core/usages/src/domains/ingestion/import_session/entry.rs:
+    desc: "Read one session through its registered reader and save into GraphStore."
+    "-": 0
+    "+": 24
+    symbols:
+      import_session: create
+  crates/core/usages/src/domains/ingestion/import_session/unit_test.rs:
+    desc: "Unit tests for import_session (success, NoReader, read error leaves store untouched)."
+    "-": 0
+    "+": 85
+  crates/operators/headless/Cargo.toml:
+    desc: "Add ygg-utils dependency for HarnessReaders."
+    "-": 0
+    "+": 1
+  crates/operators/headless/src/domains/workspace/workspace/entry.rs:
+    desc: "Store HarnessReaders on Workspace and expose with_readers, discover_sessions, import_session."
+    "-": 0
+    "+": 35
+  crates/operators/headless/src/domains/workspace/workspace/unit_test.rs:
+    desc: "Unit tests for Workspace discovery and import with injected readers."
+    "-": 0
+    "+": 45
+  crates/operators/headless/src/domains/workspace/scenarios.yml:
+    desc: "Add scenario for discovering and importing from injected readers."
+    "-": 0
+    "+": 4
+  crates/operators/headless/src/domains/workspace/int_test.rs:
+    desc: "Add integration test for Workspace discovery and import."
+    "-": 0
+    "+": 40
+  crates/apps/cli/Cargo.toml:
+    desc: "Add clap, serde, and serde_json dependencies."
+    "-": 0
+    "+": 4
+  crates/apps/cli/src/main.rs:
+    desc: "Update doc to agent-facing CLI and wire clap + Workspace + run_command."
+    "-": 10
+    "+": 22
+  crates/apps/cli/src/domains/overview/mod.rs:
+    desc: "Removed (demo overview replaced by commands domain)."
+    "-": 13
+    "+": 0
+  crates/apps/cli/src/domains/overview/scenarios.yml:
+    desc: "Removed (demo overview replaced by commands domain)."
+    "-": 5
+    "+": 0
+  crates/apps/cli/src/domains/overview/int_test.rs:
+    desc: "Removed (demo overview replaced by commands domain)."
+    "-": 10
+    "+": 0
+  crates/apps/cli/src/domains/overview/demo_step_type.rs:
+    desc: "Removed (demo replaced by real CLI commands)."
+    "-": 18
+    "+": 0
+  crates/apps/cli/src/domains/overview/demo_steps_const.rs:
+    desc: "Removed (demo replaced by real CLI commands)."
+    "-": 38
+    "+": 0
+  crates/apps/cli/src/domains/overview/render_graph/mod.rs:
+    desc: "Removed (replaced by format_sessions and format_show)."
+    "-": 5
+    "+": 0
+  crates/apps/cli/src/domains/overview/render_graph/entry.rs:
+    desc: "Removed (replaced by format_sessions and format_show)."
+    "-": 45
+    "+": 0
+    symbols:
+      render_graph: delete
+  crates/apps/cli/src/domains/overview/render_graph/unit_test.rs:
+    desc: "Removed."
+    "-": 77
+    "+": 0
+  crates/apps/cli/src/domains/overview/seed_demo/mod.rs:
+    desc: "Removed."
+    "-": 5
+    "+": 0
+  crates/apps/cli/src/domains/overview/seed_demo/entry.rs:
+    desc: "Removed."
+    "-": 50
+    "+": 0
+    symbols:
+      seed_demo: delete
+  crates/apps/cli/src/domains/overview/seed_demo/unit_test.rs:
+    desc: "Removed."
+    "-": 23
+    "+": 0
+  crates/apps/cli/src/domains/commands/mod.rs:
+    desc: "Barrel for CLI commands domain."
+    "-": 0
+    "+": 18
+  crates/apps/cli/src/domains/commands/scenarios.yml:
+    desc: "Scenarios for ygg sessions (filtered JSON) and ygg show (full turns)."
+    "-": 0
+    "+": 10
+  crates/apps/cli/src/domains/commands/int_test.rs:
+    desc: "Integration tests for ygg sessions and ygg show against fake readers."
+    "-": 0
+    "+": 90
+  crates/apps/cli/src/domains/commands/cli_args_type.rs:
+    desc: "Clap argument definitions for ygg sessions and ygg show."
+    "-": 0
+    "+": 40
+    symbols:
+      CliArgs: create
+      Command: create
+      HarnessArg: create
+  crates/apps/cli/src/domains/commands/wire_dto_type.rs:
+    desc: "Serializable JSON DTOs for ygg --json output."
+    "-": 0
+    "+": 45
+    symbols:
+      SessionHandleDto: create
+      WarningDto: create
+      SessionsOutputDto: create
+      TurnDto: create
+      ShowOutputDto: create
+  crates/apps/cli/src/domains/commands/command_output_type.rs:
+    desc: "CommandOutput and CliError declarations."
+    "-": 0
+    "+": 18
+    symbols:
+      CommandOutput: create
+      CliError: create
+  crates/apps/cli/src/domains/commands/format_sessions/mod.rs:
+    desc: "Atom barrel for format_sessions."
+    "-": 0
+    "+": 5
+  crates/apps/cli/src/domains/commands/format_sessions/entry.rs:
+    desc: "Render discovered sessions and warnings as text or JSON."
+    "-": 0
+    "+": 55
+    symbols:
+      format_sessions: create
+  crates/apps/cli/src/domains/commands/format_sessions/unit_test.rs:
+    desc: "Unit tests for text and JSON sessions rendering."
+    "-": 0
+    "+": 65
+  crates/apps/cli/src/domains/commands/format_show/mod.rs:
+    desc: "Atom barrel for format_show."
+    "-": 0
+    "+": 5
+  crates/apps/cli/src/domains/commands/format_show/entry.rs:
+    desc: "Render one imported session with full prompts and replies as text or JSON."
+    "-": 0
+    "+": 50
+    symbols:
+      format_show: create
+  crates/apps/cli/src/domains/commands/format_show/unit_test.rs:
+    desc: "Unit tests for text and JSON show rendering."
+    "-": 0
+    "+": 60
+  crates/apps/cli/src/domains/commands/run_command/mod.rs:
+    desc: "Atom barrel for run_command."
+    "-": 0
+    "+": 5
+  crates/apps/cli/src/domains/commands/run_command/entry.rs:
+    desc: "Dispatch Command::Sessions and Command::Show against Workspace."
+    "-": 0
+    "+": 80
+    symbols:
+      run_command: create
+  crates/apps/cli/src/domains/commands/run_command/unit_test.rs:
+    desc: "Unit tests for filters, key parsing, errors, and JSON/text output."
+    "-": 0
+    "+": 95

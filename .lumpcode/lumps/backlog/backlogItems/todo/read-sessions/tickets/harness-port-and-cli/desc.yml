@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
+name: harness-port-and-cli
+task: >-
+  Add the `HarnessReader` port, `HarnessReaders` registry, `ingest_session`, `discover_sessions`
+  and `import_session`, wire them into `ygg-headless::Workspace`, and replace the CLI demo with
+  `ygg sessions` and `ygg show` (`--project`, `--harness`, `--json`), verified against fake readers.
+priority: 20
+stages: [manualReq, testImpl, impl]
+dependsOn:
+  - prepare-headless-model
