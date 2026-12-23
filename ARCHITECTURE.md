@@ -77,7 +77,8 @@ src/domains/<domain>/
   properties.yml      # optional: properties of several atoms together (see Properties)
   property_test.rs    #   proptest harnesses it lists, `#[cfg(test)] mod property_test;`
   proof.rs            #   Kani harnesses it lists, `#[cfg(kani)] mod proof;`
-  <name>_type.rs      # file atom: types and port traits, no function body, no impl
+  <name>_type.rs      # file atom: structs and enums, no function body, no impl (no trait in core/domain)
+  <name>_port.rs      # file atom: one domain port (pub trait with signatures only), core/domain only
   <name>_const.rs     # file atom: literal constants
   <name>/             # folder atom (logic)
     mod.rs            #   barrel: `mod entry;`, `#[cfg(test)] mod unit_test;`, `pub use entry::...;`

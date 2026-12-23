@@ -3,8 +3,8 @@
 Read [ARCHITECTURE.md](ARCHITECTURE.md) before placing code: which crate family, which atom shape.
 
 - **Smallest change.** No drive-by refactors or speculative files.
-- **Atomic.** One primary item per atom; logic in a folder atom with its `unit_test.rs`; types and
-  ports in `*_type.rs`. New dependencies between crates follow `.bloup/families.ts`.
+- **Atomic.** One primary item per atom; logic in a folder atom with its `unit_test.rs`; types in
+  `*_type.rs`, domain ports in `*_port.rs`. New dependencies between crates follow `.bloup/families.ts`.
 - **Test.** Practices in [.agents/memory/testing.md](.agents/memory/testing.md). Properties
   (single or metamorphic, sampled by proptest or proven by Kani) follow the `property-testing`
   skill (`.agents/skills/`); whether an atom deserves properties is your call.

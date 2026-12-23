@@ -6,7 +6,7 @@ import type { TraitName } from "./.bloup/traits/index.ts"
 
 export default {
   root: true,
-  traits: ["rs-domain", "rs-logic", "rs-types", "rs-const"] satisfies TraitName[],
+  traits: ["rs-domain", "rs-logic", "rs-types", "rs-port", "rs-const"] satisfies TraitName[],
   autoIgnoreDirectFolderAtomFiles: true,
   check: allChecks([rustSources, crateDependencies]),
 } satisfies Scope

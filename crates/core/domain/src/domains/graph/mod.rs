@@ -3,7 +3,7 @@
 
 mod commit_type;
 mod graph_error_type;
-mod graph_store_type;
+mod graph_store_port;
 mod graph_type;
 mod harness_type;
 mod merge_type;
@@ -15,7 +15,7 @@ mod turn_type;
 
 pub use commit_type::CommitId;
 pub use graph_error_type::GraphError;
-pub use graph_store_type::GraphStore;
+pub use graph_store_port::GraphStore;
 pub use graph_type::Graph;
 pub use harness_type::Harness;
 pub use merge_type::Merge;

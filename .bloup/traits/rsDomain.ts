@@ -6,7 +6,7 @@ import { scenarioProblems } from "./scenarios/scenarioProblems.ts"
 
 const domainPath = /\/src\/domains\/(?:[a-z][a-z0-9_]*\/domains\/)*[a-z][a-z0-9_]*$/
 const ownFiles = new Set(["mod.rs", "int_test.rs", "scenarios.yml", ...propertyFiles])
-const fileShapes = ["rs-types", "rs-const"]
+const fileShapes = ["rs-types", "rs-port", "rs-const"]
 const folderShapes = ["rs-logic", "rs-domain"]
 
 function moduleName(name: string): string {
