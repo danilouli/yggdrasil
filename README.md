@@ -1,4 +1,8 @@
-# Yggdrasil
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/wordmark-light.svg" />
+  <img alt="Yggdrasil" src="assets/wordmark-light.svg" height="44" />
+</picture>
 
 An agent development environment that keeps the trace of every agent session, across harnesses and
 projects, in one graph of sessions, forks and merges, and mounts sessions into a harness (Claude Code,

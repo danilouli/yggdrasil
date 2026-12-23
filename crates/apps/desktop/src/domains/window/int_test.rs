@@ -22,3 +22,12 @@ fn the_window_and_its_content_share_the_title() {
     assert_eq!(title, "Yggdrasil");
     assert!(painted);
 }
+
+#[test]
+fn the_window_opens_with_the_app_icon() {
+    let icon = window_options()
+        .viewport
+        .icon
+        .expect("window options carry an app icon");
+    assert_eq!((icon.width, icon.height), (256, 256));
+}
