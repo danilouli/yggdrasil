@@ -1,5 +1,5 @@
 use ygg_domain::graph::{
-    Graph, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+    Graph, Harness, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn, TurnId, TurnRef,
 };
 
 use super::entry::transcript;
@@ -22,8 +22,8 @@ fn session(id: u64, forked_from: Option<(u64, u64)>, turns: &[u64]) -> Session {
             .iter()
             .map(|&id| Turn {
                 id: TurnId(id),
-                prompt: String::new(),
-                reply: String::new(),
+                prompt: Prompt::default(),
+                reply: Reply::default(),
                 commit: None,
             })
             .collect(),
@@ -32,6 +32,7 @@ fn session(id: u64, forked_from: Option<(u64, u64)>, turns: &[u64]) -> Session {
 
 fn graph(sessions: Vec<Session>) -> Graph {
     Graph {
+        projects: Vec::new(),
         sessions,
         merges: Vec::new(),
     }

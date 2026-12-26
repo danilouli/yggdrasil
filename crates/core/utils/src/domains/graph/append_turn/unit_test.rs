@@ -1,5 +1,6 @@
 use ygg_domain::graph::{
-    Graph, GraphError, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+    Graph, GraphError, Harness, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn, TurnId,
+    TurnRef,
 };
 
 use super::entry::append_turn;
@@ -18,14 +19,17 @@ fn session(id: u64) -> Session {
 fn turn(id: u64) -> Turn {
     Turn {
         id: TurnId(id),
-        prompt: format!("turn {id}"),
-        reply: String::new(),
+        prompt: Prompt {
+            content: format!("turn {id}"),
+        },
+        reply: Reply::default(),
         commit: None,
     }
 }
 
 fn two_sessions() -> Graph {
     Graph {
+        projects: Vec::new(),
         sessions: vec![session(1), session(2)],
         merges: Vec::new(),
     }

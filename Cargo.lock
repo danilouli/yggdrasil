@@ -4325,7 +4325,7 @@ name = "ygg-cli"
 version = "0.1.0"
 dependencies = [
  "ygg-domain",
- "ygg-local",
+ "ygg-headless",
 ]
 
 [[package]]
@@ -4347,7 +4347,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ygg-local"
+name = "ygg-headless"
 version = "0.1.0"
 dependencies = [
  "ygg-domain",

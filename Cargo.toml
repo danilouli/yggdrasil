@@ -21,7 +21,7 @@ ygg-domain = { path = "crates/core/domain" }
 ygg-utils = { path = "crates/core/utils" }
 ygg-usages = { path = "crates/core/usages" }
 ygg-memory-store = { path = "crates/injectables/memory-store" }
-ygg-local = { path = "crates/operators/local" }
+ygg-headless = { path = "crates/operators/headless" }
 ygg-testkit = { path = "crates/tools/testkit" }
 
 # External crates, pinned once for the whole workspace.

@@ -2,13 +2,13 @@ use ygg_domain::graph::{Graph, GraphError, GraphStore, Session, SessionId, Turn}
 use ygg_memory_store::store::MemoryGraphStore;
 use ygg_usages::recording::{open_session, record_turn};
 
-/// The recording usages bound to an in-memory store.
+/// Headless Yggdrasil SDK: the recording usages bound to an in-memory store.
 #[derive(Debug, Default)]
-pub struct LocalWorkspace {
+pub struct Workspace {
     store: MemoryGraphStore,
 }
 
-impl LocalWorkspace {
+impl Workspace {
     /// Opens a session, or a fork when it names `forked_from`.
     ///
     /// # Errors

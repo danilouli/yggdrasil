@@ -1,5 +1,6 @@
 use ygg_domain::graph::{
-    Graph, Harness, Merge, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+    Graph, Harness, Merge, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn, TurnId,
+    TurnRef,
 };
 
 use super::entry::render_graph;
@@ -22,19 +23,22 @@ fn session(id: u64, forked_from: Option<TurnRef>, turns: &[(u64, &str)]) -> Sess
             .iter()
             .map(|&(id, text)| Turn {
                 id: TurnId(id),
-                prompt: text.to_owned(),
-                reply: String::new(),
+                prompt: Prompt {
+                    content: text.to_owned(),
+                },
+                reply: Reply::default(),
                 commit: None,
             })
             .collect(),
     }
 }
 
-/// A Claude Code session and its fork into Cursor.
+/// A Claude Code session and its fork into dsh.
 fn fork_graph() -> Graph {
     let mut fork = session(2, Some(at(1, 1)), &[(1, "fork")]);
-    fork.harness = Harness::Cursor;
+    fork.harness = Harness::Dsh;
     Graph {
+        projects: Vec::new(),
         sessions: vec![session(1, None, &[(1, "hi"), (2, "go")]), fork],
         merges: Vec::new(),
     }
@@ -43,7 +47,7 @@ fn fork_graph() -> Graph {
 #[test]
 fn renders_sessions_with_their_turns_and_fork_points() {
     let expected = "session 1 (Claude Code)\n  #1 hi\n  #2 go\n\
-                    session 2 (Cursor, forked from session 1 #1)\n  #1 fork\n";
+                    session 2 (dsh, forked from session 1 #1)\n  #1 fork\n";
     assert_eq!(render_graph(&fork_graph()), expected);
 }
 
@@ -52,8 +56,10 @@ fn renders_merges_after_the_sessions() {
     let mut graph = fork_graph();
     graph.sessions[0].turns.push(Turn {
         id: TurnId(3),
-        prompt: "merged".to_owned(),
-        reply: String::new(),
+        prompt: Prompt {
+            content: "merged".to_owned(),
+        },
+        reply: Reply::default(),
         commit: None,
     });
     graph.merges.push(Merge {

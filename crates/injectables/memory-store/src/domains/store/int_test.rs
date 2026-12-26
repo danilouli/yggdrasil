@@ -1,9 +1,15 @@
-use ygg_domain::graph::{Graph, GraphStore, Harness, Mount, ProjectId, Session, SessionId};
+use std::path::PathBuf;
+
+use ygg_domain::graph::{Graph, GraphStore, Harness, Mount, Project, ProjectId, Session, SessionId};
 
 use super::MemoryGraphStore;
 
 fn graph_of(sessions: u64) -> Graph {
     let mut graph = Graph::default();
+    graph.projects.push(Project {
+        id: ProjectId(1),
+        path: PathBuf::from("/project"),
+    });
     graph.sessions.extend((1..=sessions).map(|id| Session {
         id: SessionId(id),
         harness: Harness::ClaudeCode,

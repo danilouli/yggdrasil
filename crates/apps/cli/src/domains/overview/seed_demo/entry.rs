@@ -1,9 +1,11 @@
-use ygg_domain::graph::{GraphError, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef};
-use ygg_local::workspace::LocalWorkspace;
+use ygg_domain::graph::{
+    GraphError, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn, TurnId, TurnRef,
+};
+use ygg_headless::workspace::Workspace;
 
 use crate::domains::overview::DemoStep;
 
-fn apply(workspace: &mut LocalWorkspace, step: DemoStep) -> Result<(), GraphError> {
+fn apply(workspace: &mut Workspace, step: DemoStep) -> Result<(), GraphError> {
     match step {
         DemoStep::Open {
             session,
@@ -28,8 +30,10 @@ fn apply(workspace: &mut LocalWorkspace, step: DemoStep) -> Result<(), GraphErro
             SessionId(session),
             Turn {
                 id: TurnId(turn),
-                prompt: prompt.to_owned(),
-                reply: String::new(),
+                prompt: Prompt {
+                    content: prompt.to_owned(),
+                },
+                reply: Reply::default(),
                 commit: None,
             },
         ),
@@ -41,8 +45,8 @@ fn apply(workspace: &mut LocalWorkspace, step: DemoStep) -> Result<(), GraphErro
 /// # Errors
 ///
 /// The first step the graph refuses.
-pub fn seed_demo(steps: &[DemoStep]) -> Result<LocalWorkspace, GraphError> {
-    let mut workspace = LocalWorkspace::default();
+pub fn seed_demo(steps: &[DemoStep]) -> Result<Workspace, GraphError> {
+    let mut workspace = Workspace::default();
     for step in steps {
         apply(&mut workspace, *step)?;
     }

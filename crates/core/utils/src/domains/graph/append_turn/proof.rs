@@ -1,12 +1,14 @@
-use ygg_domain::graph::{Graph, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId};
+use ygg_domain::graph::{
+    Graph, Harness, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn, TurnId,
+};
 
 use super::entry::append_turn;
 
 fn turn(id: u64) -> Turn {
     Turn {
         id: TurnId(id),
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     }
 }
@@ -22,6 +24,7 @@ fn any_graph_session_and_turn() -> (Graph, SessionId, Turn) {
         turns: vec![turn(kani::any())],
     };
     let graph = Graph {
+        projects: Vec::new(),
         sessions: vec![held],
         merges: Vec::new(),
     };

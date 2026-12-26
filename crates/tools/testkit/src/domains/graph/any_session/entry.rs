@@ -4,7 +4,7 @@ use ygg_domain::graph::{Harness, Mount, ProjectId, Session, SessionId};
 use crate::domains::graph::{ID_RANGE, any_turn_ref};
 
 fn any_harness() -> impl Strategy<Value = Harness> {
-    prop_oneof![Just(Harness::ClaudeCode), Just(Harness::Cursor)]
+    prop_oneof![Just(Harness::ClaudeCode), Just(Harness::Dsh)]
 }
 
 fn any_mount() -> impl Strategy<Value = Mount> {
