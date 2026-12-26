@@ -1,5 +1,5 @@
 use proptest::prelude::*;
-use ygg_domain::graph::{Graph, Merge, Session, SessionId, Turn, TurnId, TurnRef};
+use ygg_domain::graph::{Graph, Merge, Prompt, Reply, Session, SessionId, Turn, TurnId, TurnRef};
 use ygg_testkit::graph::{GraphStep, any_graph, any_graph_steps};
 
 use super::{add_session, append_turn, transcript, unseen_turns};
@@ -84,8 +84,8 @@ fn merge_all(graph: &mut Graph, from: SessionId, into: SessionId) {
     let injected = TurnId(100 + graph.merges.len() as u64);
     let turn = Turn {
         id: injected,
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     };
     append_turn(graph, into, turn).unwrap();

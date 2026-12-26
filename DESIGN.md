@@ -5,12 +5,12 @@ code is laid out.
 
 ## The problems
 
-Working with agent harnesses (Claude Code, Cursor…), three things are hard today:
+Working with agent harnesses (Claude Code, dsh…), three things are hard today:
 
 1. **Split, then merge back.** A conversation reaches two questions, A and B. Each deserves its own
    conversation, going deep without polluting the other; once both are resolved, what they found
    should come back into one conversation.
-2. **Move a branch to another harness.** Taking question A to Cursor means writing a handoff file by
+2. **Move a branch to another harness.** Taking question A to another harness means writing a handoff file by
    hand, and carrying the result back the same way.
 3. **Follow it all.** With branches and merges across harnesses and projects, nobody can tell any
    more what came from where.
@@ -42,6 +42,19 @@ while.** As in git, where the object store holds history and a working copy is w
   Mounting it back later resumes it.
 - **The graph** holds every session of every project, with the forks and merges between them.
 
+## Three layers
+
+Yggdrasil is an Agentic Development Environment (ADE) built in three layers, each on the one
+before:
+
+1. **The headless SDK (`ygg-headless`).** A Rust library holding the whole model: the graph, the
+   harness adapters, storage. It draws nothing; every UI and tool is built on it.
+2. **The desktop ADE (`ygg-desktop`).** The visual graph workspace, where a person follows and drives
+   sessions. Custom UIs can be built on the same headless SDK.
+3. **The agent-facing CLI (`ygg`).** Structured, progressive and lossless output on top of
+   `ygg-headless`, so agents and scripts can inspect and drive Yggdrasil reliably: cheap listings
+   first, full content on demand, never truncated.
+
 ## Principles
 
 - **Harness agnostic, proven by two.** Whatever touches a harness is built for at least two at once,
@@ -72,7 +85,7 @@ Each harness gets an adapter, at the level it allows:
 | Level | Means | Likely for |
 | --- | --- | --- |
 | native | the trace is written back as the harness's own session: exact | Claude Code (its session files and the Agent SDK), dsh (its documented session log) |
-| injected | a new session, with the history injected as a prompt: lossy | Cursor, any harness with no way in |
+| injected | a new session, with the history injected as a prompt: lossy | any harness with no way in |
 | read-only | traces are read, never mounted back | a harness before its adapter can write |
 
 Some parts never move between harnesses: a model's signed thinking, harness-specific tool calls, the

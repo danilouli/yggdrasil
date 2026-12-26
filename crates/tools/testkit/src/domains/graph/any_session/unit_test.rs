@@ -23,7 +23,7 @@ fn gives_both_forks_and_new_sessions() {
 #[test]
 fn gives_every_harness_and_mount_state() {
     let sessions = sample(&any_session(), 200);
-    for harness in [Harness::ClaudeCode, Harness::Cursor] {
+    for harness in [Harness::ClaudeCode, Harness::Dsh] {
         assert!(sessions.iter().any(|session| session.harness == harness));
     }
     for mount in [Mount::Mounted, Mount::Unmounted] {

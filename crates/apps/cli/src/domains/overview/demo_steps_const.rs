@@ -2,7 +2,7 @@ use ygg_domain::graph::Harness;
 
 use super::DemoStep;
 
-/// The demo: one Claude Code session of three turns, and a Cursor session forked from its second
+/// The demo: one Claude Code session of three turns, and a dsh session forked from its second
 /// turn.
 pub const DEMO_STEPS: [DemoStep; 6] = [
     DemoStep::Open {
@@ -27,7 +27,7 @@ pub const DEMO_STEPS: [DemoStep; 6] = [
     },
     DemoStep::Open {
         session: 2,
-        harness: Harness::Cursor,
+        harness: Harness::Dsh,
         forked_from: Some((1, 2)),
     },
     DemoStep::Record {

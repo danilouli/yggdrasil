@@ -1,5 +1,6 @@
 use ygg_domain::graph::{
-    Graph, GraphError, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+    Graph, GraphError, Harness, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn, TurnId,
+    TurnRef,
 };
 
 use super::entry::add_session;
@@ -27,11 +28,12 @@ fn one_turn() -> Graph {
     let mut main = session(1, None);
     main.turns.push(Turn {
         id: TurnId(7),
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     });
     Graph {
+        projects: Vec::new(),
         sessions: vec![main],
         merges: Vec::new(),
     }
@@ -58,8 +60,8 @@ fn refuses_a_session_that_already_holds_turns() {
     let mut full = session(2, None);
     full.turns.push(Turn {
         id: TurnId(1),
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     });
     let result = add_session(&mut graph, full);

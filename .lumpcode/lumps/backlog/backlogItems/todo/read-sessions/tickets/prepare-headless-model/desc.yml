@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=https://lumpcode.com/schemas/featureBacklogDesc.schema.json
-name: prepare-headless-model
-task: >-
-  Rename `ygg-local` (`LocalWorkspace`) to `ygg-headless` (`Workspace`), replace `Harness::Cursor`
-  with `Harness::Dsh`, wrap `Turn` prompts/replies in `Prompt`/`Reply` structs, add `Project` to
-  `Graph`, and update `DESIGN.md`, `ARCHITECTURE.md`, and existing tests/proofs to match.
-priority: 10
-stages: [manualReq, impl]

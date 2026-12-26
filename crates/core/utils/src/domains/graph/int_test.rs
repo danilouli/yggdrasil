@@ -1,5 +1,6 @@
 use ygg_domain::graph::{
-    Graph, GraphError, Harness, Merge, Mount, ProjectId, Session, SessionId, Turn, TurnId, TurnRef,
+    Graph, GraphError, Harness, Merge, Mount, ProjectId, Prompt, Reply, Session, SessionId, Turn,
+    TurnId, TurnRef,
 };
 
 use super::{add_session, append_turn, transcript, unseen_turns};
@@ -25,8 +26,10 @@ fn session(id: u64, forked_from: Option<TurnRef>) -> Session {
 fn send(graph: &mut Graph, session: u64, turn: u64) {
     let turn = Turn {
         id: TurnId(turn),
-        prompt: format!("turn {turn}"),
-        reply: String::new(),
+        prompt: Prompt {
+            content: format!("turn {turn}"),
+        },
+        reply: Reply::default(),
         commit: None,
     };
     append_turn(graph, SessionId(session), turn).unwrap();

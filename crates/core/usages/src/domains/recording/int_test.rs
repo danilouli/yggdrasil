@@ -1,6 +1,6 @@
 use ygg_domain::graph::{
-    Graph, GraphError, GraphStore, Harness, Mount, ProjectId, Session, SessionId, Turn, TurnId,
-    TurnRef,
+    Graph, GraphError, GraphStore, Harness, Mount, ProjectId, Prompt, Reply, Session, SessionId,
+    Turn, TurnId, TurnRef,
 };
 
 use super::{open_session, record_turn};
@@ -31,8 +31,8 @@ fn session(id: u64, forked_from: Option<TurnRef>) -> Session {
 fn turn(id: u64) -> Turn {
     Turn {
         id: TurnId(id),
-        prompt: String::new(),
-        reply: String::new(),
+        prompt: Prompt::default(),
+        reply: Reply::default(),
         commit: None,
     }
 }
