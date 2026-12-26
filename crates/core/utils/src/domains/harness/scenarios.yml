@@ -1,0 +1,5 @@
+scenarios:
+  - id: registry_routes_by_harness_and_rejects_duplicates
+    title: readers for Claude Code and dsh are registered, then a second Claude Code reader
+    then: Each harness routes to its own reader, the second Claude Code reader is refused with
+      DuplicateReader, and the first one still answers for Claude Code.

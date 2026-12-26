@@ -1,14 +1,19 @@
-//! `ygg`: prints a demo agent graph, until the graph view exists.
+//! `ygg`: the agent-facing CLI of Yggdrasil. Structured, progressive and lossless: `ygg sessions`
+//! discovers sessions across harnesses and projects, `ygg show` prints one in full.
 
 mod domains {
-    pub mod overview;
+    pub mod commands;
 }
 
-use domains::overview::{DEMO_STEPS, render_graph, seed_demo};
-use ygg_domain::graph::GraphError;
+use clap::Parser;
+use domains::commands::{CliArgs, CliError, run_command};
+use ygg_headless::workspace::Workspace;
 
-fn main() -> Result<(), GraphError> {
-    let workspace = seed_demo(&DEMO_STEPS)?;
-    print!("{}", render_graph(&workspace.graph()));
+fn main() -> Result<(), CliError> {
+    let args = CliArgs::parse();
+    let mut workspace = Workspace::default();
+    let output = run_command(&mut workspace, args.command)?;
+    print!("{}", output.stdout);
+    eprint!("{}", output.stderr);
     Ok(())
 }

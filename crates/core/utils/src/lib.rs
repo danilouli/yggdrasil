@@ -2,6 +2,8 @@
 
 mod domains {
     pub mod graph;
+    pub mod harness;
 }
 
 pub use domains::graph;
+pub use domains::harness;

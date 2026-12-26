@@ -1,0 +1,11 @@
+properties:
+  - id: ingested_sessions_keep_unique_ids_and_projects
+    why: sessions and projects are found by id everywhere, and one folder must be one project
+      whichever harness or import order brought it; ingest_session is the only place allocating them
+    holds: after ingesting any sequence of harness sessions into an empty graph, the returned
+      session ids are distinct, the graph holds one project per distinct path with distinct ids,
+      and each returned id names a session in its read's project holding as many turns as it read
+    inputs: any_reads
+    checked_by:
+      property_test.rs: sampled sequences of up to 5 sessions of up to 3 turns each, over 3
+        project paths and both harnesses, from an empty graph

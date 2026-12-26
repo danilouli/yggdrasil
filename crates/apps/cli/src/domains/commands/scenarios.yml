@@ -1,0 +1,10 @@
+scenarios:
+  - id: cli_lists_filtered_sessions_as_json
+    title: ygg sessions --harness dsh --json, with Claude Code and dsh sessions and a dsh warning
+    then: stdout holds a JSON object listing only the dsh session and the warning; stderr is empty.
+  - id: cli_shows_full_session_turns
+    title: ygg show claude:<id>, in text then with --json, for a session of long multi-line turns
+    then: Both print every prompt and reply in full, in order, with nothing cut.
+  - id: cli_reads_only_known_harness_tokens
+    title: ygg sessions --harness with claude, dsh, then cursor
+    then: claude and dsh select Claude Code and dsh; cursor is refused as a usage error.

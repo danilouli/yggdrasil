@@ -7,6 +7,7 @@ publish.workspace = true
 
 [dependencies]
 ygg-domain.workspace = true
+ygg-utils.workspace = true
 ygg-usages.workspace = true
 ygg-memory-store.workspace = true
 

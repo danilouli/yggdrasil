@@ -3,3 +3,7 @@ scenarios:
     title: a dsh session forks a turn of a Claude Code session
     then: The graph holds both sessions, each with its harness, the dsh one forked from the
       Claude Code session's turn.
+  - id: workspace_discovers_and_imports_from_injected_readers
+    title: a workspace built with Claude Code and dsh readers discovers and imports their sessions
+    then: Discovery lists the sessions of both readers, and importing them puts both, with every
+      turn, in the workspace graph.

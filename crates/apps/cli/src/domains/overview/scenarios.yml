@@ -1,4 +1,0 @@
-scenarios:
-  - id: the_demo_renders_its_fork
-    title: the demo workspace renders with its fork into dsh
-    then: The text names session 2 as a dsh session forked from session 1's turn 2.

@@ -1,0 +1,5 @@
+scenarios:
+  - id: discover_and_import_across_two_harnesses
+    title: Claude Code and dsh readers each list a session of one project, with a scan warning
+    then: Discovery lists both sessions and the warning; importing both stores two sessions with
+      their full turns in one shared project.
